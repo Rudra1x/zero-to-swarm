@@ -70,7 +70,14 @@ Become an AI engineer who can **design, build, evaluate and secure agentic syste
 
 ## Module 0 — Orientation & Setup
 
-**Goal:** see the big picture and get a working environment.
+**🎯 Aim:** see the big picture of agentic systems and get a working environment.
+
+**Objectives** (by the end you can):
+- Explain the difference between a chatbot, a workflow and an agent
+- Describe what a harness and a swarm are, and where each fits
+- Set up a Python venv, `.env` secrets and the project layout
+- Make a raw HTTP call to DeepSeek and explain every field of the request and response
+- Make one tool call by hand and trace the full request → tool → result cycle
 
 | Phase | Topics |
 |---|---|
@@ -89,7 +96,15 @@ Become an AI engineer who can **design, build, evaluate and secure agentic syste
 
 ## Module 1 — The Agent Loop
 
-**Goal:** understand and build the core loop that every agent runs on.
+**🎯 Aim:** understand and build, from scratch, the core loop that every AI agent runs on.
+
+**Objectives** (by the end you can):
+- Define an agent as *LLM + tools + loop* and explain when to use one
+- Explain and implement the ReAct pattern (Reason → Act → Observe)
+- Build an agent loop with tool dispatch, without any framework
+- Design stop conditions and prevent infinite loops
+- Handle large or failing tool outputs safely
+- Add planning, self-reflection and simple memory to an agent
 
 | Phase | Topics |
 |---|---|
@@ -113,7 +128,17 @@ Become an AI engineer who can **design, build, evaluate and secure agentic syste
 
 ## Module 2 — Harness Engineering
 
-**Goal:** wrap agents in a system that makes them controllable, observable and safe.
+**🎯 Aim:** wrap agents in a harness that makes them controllable, observable, safe and testable.
+
+**Objectives** (by the end you can):
+- Explain why a raw agent loop isn't enough for real products
+- Manage a run's lifecycle with run IDs, run directories and config
+- Enforce step, token, cost and time budgets
+- Trace every LLM and tool call to JSONL and replay a run
+- Sandbox risky tools and gate dangerous actions with allowlists and human approval
+- Make agents reliable with retries, backoff and checkpoints
+- Test agents deterministically with a mock LLM
+- Design good tools and manage context for agents
 
 | Phase | Topics |
 |---|---|
@@ -139,7 +164,15 @@ Become an AI engineer who can **design, build, evaluate and secure agentic syste
 
 ## Module 3 — Multi-Agent Systems
 
-**Goal:** split work across specialized agents that coordinate.
+**🎯 Aim:** split complex work across specialized agents that coordinate well.
+
+**Objectives** (by the end you can):
+- Decide when multi-agent beats a single agent, and when it doesn't
+- Build an orchestrator–worker system with structured task specs
+- Design specialist roles with their own prompts and least-privilege tools
+- Isolate context between agents and choose what to share
+- Implement message passing, shared state and handoffs
+- Decompose a task into a plan and re-plan when things fail
 
 | Phase | Topics |
 |---|---|
@@ -163,7 +196,15 @@ Become an AI engineer who can **design, build, evaluate and secure agentic syste
 
 ## Module 4 — Swarm AI
 
-**Goal:** run many agents in parallel and combine their results intelligently.
+**🎯 Aim:** run many agents in parallel and combine their results intelligently.
+
+**Objectives** (by the end you can):
+- Compare swarm (decentralized) and hierarchical architectures
+- Run agents concurrently with `asyncio`, `gather` and semaphores
+- Implement fan-out / fan-in patterns
+- Aggregate, deduplicate and rank results from many agents
+- Use voting and self-consistency to reach consensus
+- Handle rate limits, partial failures, timeouts and cost explosion
 
 | Phase | Topics |
 |---|---|
@@ -187,7 +228,15 @@ Become an AI engineer who can **design, build, evaluate and secure agentic syste
 
 ## Module 5 — Evaluation & Verification
 
-**Goal:** measure whether agents actually work, and cut their false positives.
+**🎯 Aim:** measure whether agents actually work, and cut their false positives.
+
+**Objectives** (by the end you can):
+- Explain why evals matter and practice eval-driven development
+- Build a ground-truth dataset and a planted-bug benchmark
+- Compute precision, recall, F1, cost per finding and latency
+- Build an LLM-as-judge with a rubric, and know its biases
+- Build a verifier agent that confirms findings by reproducing them
+- Evaluate agent trajectories and run regression evals when prompts or models change
 
 | Phase | Topics |
 |---|---|
@@ -211,7 +260,15 @@ Become an AI engineer who can **design, build, evaluate and secure agentic syste
 
 ## Module 6 — Testing AI / Agentic Systems
 
-**Goal:** attack and test LLM apps and agents the way security teams do.
+**🎯 Aim:** attack and test LLM apps and agents the way real security and QA teams do.
+
+**Objectives** (by the end you can):
+- Threat-model an LLM application and map its trust boundaries
+- Perform direct and indirect prompt injection, and explain defenses
+- Test for jailbreaks, system prompt leakage and data/PII leakage
+- Detect hallucinations and excessive agency or tool misuse
+- Map findings to the OWASP Top 10 for LLM Applications
+- Automate red-teaming with an attacker agent and scoring
 
 | Phase | Topics |
 |---|---|
@@ -237,7 +294,15 @@ Become an AI engineer who can **design, build, evaluate and secure agentic syste
 
 ## Module 7 — Production & Product
 
-**Goal:** turn agent code into a reliable, affordable product.
+**🎯 Aim:** turn agent code into a reliable, affordable, shippable product.
+
+**Objectives** (by the end you can):
+- Track tokens and cost per run, and choose cheap vs. strong models
+- Use prompt/context caching and response caching to cut cost
+- Handle API keys and secrets safely
+- Add structured logging and basic monitoring
+- Build model fallback behind a provider abstraction
+- Generate Markdown/JSON/HTML reports and package a CLI tool
 
 | Phase | Topics |
 |---|---|
@@ -261,7 +326,14 @@ Become an AI engineer who can **design, build, evaluate and secure agentic syste
 
 ## Module 8 — 🏆 Capstone: Testing-Agents
 
-**Goal:** build the full agent-swarm testing harness, mostly on your own. Lives in `testagents/` at the repo root.
+**🎯 Aim:** build the full Testing-Agents swarm, mostly on your own, to prove everything you've learned. Lives in `testagents/` at the repo root.
+
+**Objectives** (by the end you can):
+- Design and build a complete agent-swarm system end to end from scratch
+- Coordinate specialist testers (API, web, security, LLM red-team, code) under an orchestrator
+- Verify findings and produce a professional test report
+- Measure the swarm's quality (precision/recall) on a planted-bug benchmark
+- Present and explain the system in an interview, as a portfolio project
 
 | Phase | Build |
 |---|---|
