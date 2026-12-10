@@ -386,3 +386,4 @@ Each module gets a revision file in `notes/` (e.g. `notes/module-01-agent-loop.m
 | Date | Module | What happened |
 |---|---|---|
 | 2026-12-08 | – | Course designed, repo created |
+| 2026-12-10 | 0 | Phase 0.1 lesson + reading done; quick check 🟡; interview round pending. Details: [PROGRESS.md](PROGRESS.md) |
