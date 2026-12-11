@@ -29,7 +29,7 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 | Module | Phase | Quick check | Resource | Interview round | Rating |
 |---|---|---|---|---|---|
 | 0 | 0.1 Big picture | 🟡 | ✅ done | 🟡 32/60 (5.3) | 🟡 |
-| 0 | 0.2 Environment | – | – | – | – |
+| 0 | 0.2 Environment (uv) | ✅ hands-on | – | 🟡 35/80 (4.4) · 33/60 core (5.5) | 🟡 |
 | 0 | 0.3 First calls | – | – | – | – |
 
 ---
@@ -41,11 +41,17 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 | Problems of agents without a harness (L-C-D-V-O: Loops, Cost, Danger, Visibility, Output) | 0.1 quick check | 🔁 revisit |
 | Swarm downsides: cost, duplicates, coordination, false positives | 0.1 quick check | 🔁 revisit |
 | Name the specific design pattern (orchestrator-workers, parallelization, evaluator-optimizer) | 0.1 reading | 🔁 revisit |
-| 🔴 Components of an agent: LLM brain + Planning + Memory + Tool use (not the swarm architecture!) | 0.1 interview Q1 | 🔁 revisit |
+| Components of an agent: LLM brain + Planning + **Memory** + Tool use (not swarm architecture, not "evaluation") | 0.1 Q1 🔴2 → 0.2 Q12 🟡6 📈 | 🔁 revisit |
 | Routing pattern = classify, then send to a specialized handler (ticket triage) | 0.1 interview Q3 | 🔁 revisit |
 | Terms: FAISS = library, HNSW = index algorithm, vector DBs = Pinecone/Weaviate/Qdrant/Chroma/pgvector; MIPS = Maximum Inner Product Search | 0.1 interview Q5 | 🔁 revisit |
 | Why not agents: predictability, debuggability, compounding errors (not just cost) | 0.1 interview Q2 | 🔁 revisit |
 | Agent cost grows faster than steps (history resent each step) | 0.1 interview Q6 | 🔁 revisit |
+| 🔴 pyproject (direct deps, ranges = shopping list) vs. lockfile (ALL deps incl. transitive, exact + hashes = receipt); commit both, never .venv | 0.2 Q7 | 🔁 revisit |
+| 🔴 Production secrets: injected at runtime from secret managers / CI secrets; least privilege, rotation | 0.2 Q10 | 🔁 revisit |
+| 🔴 Agent secrets: the LLM never sees the secret; tool injects it; redact traces; egress allowlist | 0.2 Q11 | 🔁 revisit |
+| Leaked key: revoke FIRST; .gitignore later doesn't remove it from history | 0.2 Q8 | 🔁 revisit |
+| ModuleNotFoundError #1 cause: IDE using wrong interpreter; `python -m pip`; `sys.executable` | 0.2 Q9 | 🔁 revisit |
+| Routing (fixed menu) vs. orchestrator-workers (plan made at runtime): with examples | 0.2 Q13 | 🔁 revisit (2nd time) |
 
 ---
 
@@ -83,3 +89,31 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 **Top lessons:** 1) Agent = Brain + P-M-T. 2) Name the exact pattern. 3) Cover the full set (L-C-D-V-O).
 
 **Extra concept learned:** ANN trades a small loss in recall for big latency gains; tuning knobs `nprobe` (FAISS IVF) / `efSearch` (HNSW); accuracy measured as recall@k.
+
+### Module 0 · Phase 0.2: Environment setup (uv)
+**Date:** 2026-12-11
+
+**Hands-on: ✅** uv installed · Python 3.12 pinned · `uv sync` · `uv add --dev pytest` · `.env` with DeepSeek key · `check_env.py` written, run and committed (`d778af6`) · Break 1 & 2 done (rebuilt 18 packages in ~20 ms).
+
+**Part A: hands-on report**
+| Q | Result | Note |
+|---|---|---|
+| 1 Predict 3.9.6 vs 3.12.16 | ✅ | Term: version is *pinned*, not "logged" |
+| 2 `uv add --dev pytest` | 🟡 | Missed dev group + transitive deps in uv.lock |
+| 3 check_env output | ✅ | Masked correctly |
+| 4 Break 1 | ✅ | Packages belong to one interpreter |
+| 5 Break 2 | 🟡 | Missed: .venv = rebuildable artifact; uv.lock = source of truth |
+
+**Interview round: 🟡 35/80 (4.4) · core questions 33/60 (5.5)**
+| Q | Type | Question | Score | Main gap |
+|---|---|---|---|---|
+| 6 | Concept | Virtual environments | 7/10 🟡 | Missing reproducibility, system isolation, disposable |
+| 7 | Concept | pyproject vs. lockfile | 4/10 🔴 | Missed direct/ranges vs. all/exact distinction |
+| 8 | Scenario | Leaked API key | 5/10 🟡 | Revoke ✅; .gitignore doesn't clean history; no prevention steps |
+| 9 | Debug | ModuleNotFoundError | 7/10 🟡 | Missed IDE interpreter, `python -m pip` |
+| 10 | Production | Secrets in prod/CI | 2/10 🔴 | Confused with .gitignore; secret managers |
+| 11 | Agent | Why agent secrets are harder | 0/10 (skipped, taught) | LLM never sees the secret |
+| 12 | Revision | Agent components | 6/10 🟡 📈 | Said "evaluation" instead of Memory |
+| 13 | Revision | Routing vs. orchestrator | 4/10 🔴 | No examples; orchestrator unclear |
+
+**Tip given:** change `requires-python` to `>=3.12` to stop uv resolving for 3.9+ (duplicate lock entries).

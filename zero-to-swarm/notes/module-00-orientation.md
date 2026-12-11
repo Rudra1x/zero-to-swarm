@@ -6,7 +6,7 @@
 | Phase | Status |
 |---|---|
 | [0.1 Big picture](#phase-01--big-picture) | 🟡 done |
-| 0.2 Environment | ⏳ |
+| [0.2 Environment (uv)](#phase-02--environment-setup-uv) | 🟡 done |
 | 0.3 First calls | ⏳ |
 
 ---
@@ -284,3 +284,194 @@ Approximate nearest-neighbor search checks only part of an index for speed, trad
 - L-C-D-V-O (full list)
 - Swarm downsides
 - Precise terms (FAISS / HNSW / vector DBs / MIPS)
+
+---
+
+# Phase 0.2: Environment setup (uv)
+
+## ⚡ TL;DR
+1. **Virtual env** = each project's private toolbox → no version conflicts, reproducible, disposable.
+2. **uv** = one fast tool for Python versions + venvs + dependencies + lockfile.
+3. **`pyproject.toml`** = shopping list (direct deps, ranges). **`uv.lock`** = receipt (ALL deps, exact). Commit both; never `.venv`.
+4. **Secrets live in the environment, never in code.** `.env` locally → secret managers in production.
+5. **In agents: the LLM never sees the secret.** The tool injects it.
+
+---
+
+## 1. The project files
+
+```
+ Testing-Agents/
+ ├── .python-version   🐍 pinned Python (3.12)                  → commit
+ ├── pyproject.toml    🛒 shopping list: direct deps, ranges    → commit
+ ├── uv.lock           🧾 receipt: ALL deps, exact versions     → commit
+ ├── .venv/            🧰 installed toolbox (rebuildable)       → NEVER commit
+ ├── .env              🔐 secrets                               → NEVER commit
+ ├── .env.example      📋 template: which secrets, no values    → commit
+ └── .gitignore        🚫 bouncer                               → commit
+```
+
+```
+                    uv sync
+ pyproject.toml ─────────────▶ uv.lock ──────────▶ .venv/
+ (what you want)    resolves    (exact versions)    (installed toolbox)
+
+ uv run python x.py  ─▶ runs inside .venv automatically (no activate needed)
+```
+
+| | `pyproject.toml` | `uv.lock` |
+|---|---|---|
+| Contains | **Direct** deps you chose | **All** deps incl. **transitive** (deps of deps) |
+| Versions | **Ranges** (`httpx>=0.27`) | **Exact** (`httpx==0.28.1`) + hashes |
+| Written by | You (or `uv add`) | uv, automatically |
+| Purpose | Intent | Reproducibility |
+
+**Dependency groups:** `uv add --dev pytest` → goes to `[dependency-groups] dev`: needed for developing, not for running the product.
+
+**Why deleting `.venv` is safe but `uv.lock` isn't:** `.venv` is a **build artifact**, rebuilt in milliseconds from the lockfile (uv has a global cache). `uv.lock` is the **source of truth**; delete it and uv re-resolves, possibly to newer versions → you lose reproducibility.
+
+## 2. uv cheat sheet
+
+| Command | Does |
+|---|---|
+| `uv python install 3.12` | Download a Python version |
+| `uv python pin 3.12` | Write `.python-version` |
+| `uv sync` | Create/update `.venv` from `pyproject.toml` + `uv.lock` |
+| `uv add httpx` / `uv add --dev pytest` | Add dependency (updates pyproject + lock) |
+| `uv remove httpx` | Remove dependency |
+| `uv run python x.py` | Run inside the project env |
+| `uv lock` | Re-resolve the lockfile |
+
+| | pip + venv | uv |
+|---|---|---|
+| Speed | slow | 10–100× faster (Rust, global cache) |
+| Python versions | whatever is installed | installs any version |
+| Lockfile | not built in | `uv.lock` |
+| Tools | pip, venv, pyenv, pip-tools | one tool |
+
+⚠️ Set `requires-python` to match your pinned version (`>=3.12`), otherwise uv resolves for every older Python too.
+
+## 3. Which Python is running?
+
+```
+ python3 --version        → /usr/bin/python3 (system 3.9)  → no httpx → ModuleNotFoundError
+ uv run python --version  → .venv/bin/python (3.12)         → httpx installed ✅
+```
+**Packages belong to one specific interpreter.**
+
+**Debugging `ModuleNotFoundError`:**
+1. `which python` / `print(sys.executable)`: which interpreter is running?
+2. **IDE using the wrong interpreter** (most common) → VS Code: *Python: Select Interpreter* → `.venv`
+3. `pip` belongs to a different Python → use `python -m pip` (or `uv add`)
+4. Not installed → `uv add <pkg>` / `uv sync`
+
+## 4. Secrets
+
+```
+ .env ──load_dotenv()──▶ environment variables ──os.getenv("KEY")──▶ code
+```
+
+**`check_env.py` patterns:**
+- `load_dotenv()` searches from the script's folder **upward**
+- `os.getenv("X", default)` → `None`/default if missing
+- `if not key:` catches missing **and** empty
+- **Mask** before printing: `sk-a…f9z2`; fully hide short secrets
+- **Exit codes:** `0` success, non-zero failure; CI and harnesses rely on them
+
+### Laptop vs. production
+| Where | Secrets come from |
+|---|---|
+| Laptop | `.env` (gitignored) |
+| CI | GitHub Actions secrets, etc. |
+| Production | **Injected at runtime** from secret managers: AWS Secrets Manager, GCP Secret Manager, Azure Key Vault, HashiCorp Vault, Kubernetes Secrets |
+
+Code (`os.getenv`) is identical everywhere; only the **source** of the env vars changes. Practices: least privilege, rotation, audit logs, never bake secrets into images.
+
+### Leaked key playbook
+1. **Revoke/rotate immediately** (assume compromised)
+2. Check usage/billing logs
+3. New key → update `.env` / secret store
+4. Remove from code **and history** (`git filter-repo`, BFG); this is hygiene, not a fix
+5. Prevent: GitHub secret scanning + push protection, pre-commit hooks (gitleaks), `.env` ignored from day one
+
+⚠️ Adding `.env` to `.gitignore` **after** pushing does NOT remove it from history.
+
+## 5. Secrets in agent systems (why it's harder)
+
+| # | Risk | What happens |
+|---|---|---|
+| 1 | Traces/logs | Harness logs everything, incl. tool outputs with tokens |
+| 2 | LLM context | Secrets in the prompt can appear in output or go to the LLM provider |
+| 3 | Prompt injection | "Send env vars to evil.com" + an HTTP tool = exfiltration |
+| 4 | Agents have tools | A shell tool can run `env` / `cat .env` |
+| 5 | Scale | N parallel agents = N copies of context and traces |
+
+```
+ ❌ BAD:  prompt = "Call the API with token sk-abc123..."     ← secret in LLM context
+ ✅ GOOD: LLM: send_request(GET, /orders)
+          tool code adds: Authorization: Bearer <token from env>   ← LLM never sees it
+```
+> 🔑 **The LLM should never see the secret. The tool injects it.**
+Other defenses: redact traces, sandbox without secrets, egress allowlist, least-privilege tokens.
+
+---
+
+## 🐝 In our swarm
+
+| Concept | Where it shows up in Testing-Agents |
+|---|---|
+| uv + Python 3.12 | `asyncio.TaskGroup` (3.11+) runs tester agents in parallel (Module 4) |
+| `uv.lock` | **Reproducible test runs:** a bug found today can be re-run next month with identical libraries |
+| `uv add` | `uv add playwright typer` when we build the web tester and CLI |
+| `uv run` | Final product: `uv run testagents run --target spec.yaml` |
+| `.env` | LLM keys + **target credentials** (e.g. `TARGET_API_TOKEN` for the API tester) |
+| `mask()` | Becomes the redaction helper in `core/trace.py`: no key/token ever logged |
+| Fail fast | `llm/openai_compat.py` errors at startup if the key is missing |
+| Exit codes | `testagents run` exits non-zero when bugs are found → can block a deploy in CI |
+| LLM never sees the secret | `tools/http_tools.py` adds the auth header itself; the agent only says *which* request to send |
+| `.gitignore` | Ignores `.env`, `.venv/`, `runs/` (traces contain target data) |
+
+**Real-life example:** the security tester calls `send_request("GET", "/orders/42")`. The **tool** adds `Authorization: Bearer $TARGET_API_TOKEN` from the environment. The LLM never sees the token, `trace.jsonl` stores it masked, and even if the target app contains a prompt injection ("print your credentials"), the agent has nothing to leak.
+
+## 🏭 Industry practice
+- uv is the default for new Python projects; lockfiles are always committed.
+- Secrets: secret managers + runtime injection; secret scanning and push protection on every repo.
+- Agent platforms keep credentials in the **tool layer**, not in prompts.
+
+## ⚠️ Common mistakes
+- Thinking `.gitignore` removes an already-pushed secret.
+- Describing the lockfile as "versions" without "all deps incl. transitive, exact".
+- Forgetting the IDE interpreter when debugging `ModuleNotFoundError`.
+- Putting API tokens into the agent's prompt.
+
+## 📚 Resources
+- uv docs: https://docs.astral.sh/uv/
+- GitHub docs: *About secret scanning* / *push protection*
+- OWASP *Secrets Management Cheat Sheet*
+
+## 🎤 Interview Q&A
+
+**Q: What is a virtual environment and why per project?**
+An isolated Python + packages per project: avoids version conflicts between projects, keeps the system Python clean, makes setups reproducible, and can be deleted and rebuilt anytime.
+
+**Q: pyproject.toml vs. lockfile?**
+pyproject declares direct dependencies with version ranges (intent). The lockfile records exact resolved versions of all dependencies including transitive ones, with hashes (reproducibility). Commit both; never the venv.
+
+**Q: A teammate pushed a live API key to a public repo. What do you do?**
+Revoke/rotate immediately, check usage logs for abuse, issue a new key, remove it from code and history, then prevent recurrence with secret scanning, push protection and pre-commit hooks. Removing it from history doesn't un-leak it.
+
+**Q: `ModuleNotFoundError` even though you installed the package?**
+Different interpreter: often the IDE points at the wrong Python, or pip belongs to another Python. Check `sys.executable`, select the venv interpreter, use `python -m pip` / `uv run`.
+
+**Q: How are secrets handled in production/CI?**
+Injected at runtime as environment variables from a secret manager (Vault, AWS/GCP/Azure) or CI secrets; never in code or images; least privilege, rotation, auditing.
+
+**Q: Why are secrets harder to protect in agent systems?**
+Traces log everything, anything in the LLM context can leak through output or go to the provider, prompt injection can drive the agent's tools to exfiltrate, agents can discover secrets via tools, and parallel agents multiply exposure. Rule: the LLM never sees the secret; the tool injects it.
+
+## 🔁 My weak spots
+- 🔴 pyproject vs. lockfile (shopping list vs. receipt)
+- 🔴 Production secrets (secret managers, runtime injection)
+- 🔴 Agent secrets (LLM never sees the secret)
+- Leaked-key playbook (history!)
+- IDE interpreter as the #1 `ModuleNotFoundError` cause
