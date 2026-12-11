@@ -261,6 +261,19 @@ The API remembers **nothing** → send the **full history every call**.
 *Analogy:* a call center where a new person answers every time; you re-send the whole case file.
 → Each call costs more than the last → trim or summarize long histories.
 
+## Why 4 pieces? 🍽️ Restaurant
+**Key fact:** the LLM is on DeepSeek's computer; it **can't see your Python code**. Only JSON travels.
+
+| Piece | Restaurant | Why it must exist |
+|---|---|---|
+| `http_get()` functions | 👨‍🍳 Chefs | Someone must **do** the work; the LLM can't run code |
+| `TOOLS` (list of dicts) | 📜 Menu | The LLM can't see the kitchen, only a **JSON description**. List = many dishes, dict = one dish's details |
+| `TOOL_FUNCTIONS` (dict) | 🧾 Waiter's order book | The LLM replies with a **name (text)**; we need text → real function |
+| `messages` (list) | 📓 Order history | API is stateless; hand over the full history every visit |
+
+**One name links all three:** `def http_get` = `"name": "http_get"` = `{"http_get": http_get}`. A mismatch → `KeyError`.
+🐝 Capstone: a `@tool` decorator writes the menu + order book automatically from the function.
+
 ## Tool call = 2 HTTP calls
 ```
 CALL 1: [question + tools] ─▶ LLM ─▶ tool_calls (finish_reason = tool_calls)
