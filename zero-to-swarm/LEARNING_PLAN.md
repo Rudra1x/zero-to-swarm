@@ -354,17 +354,18 @@ Become an AI engineer who can **design, build, evaluate and secure agentic syste
 
 ## 📝 Notes system
 
-Each module gets a revision file in `notes/` (e.g. `notes/module-01-agent-loop.md`), written after the module is completed:
+Each module gets a revision file in `notes/` (e.g. `notes/module-01-agent-loop.md`) with **one section per phase**, written as soon as each phase is completed. Every phase section includes:
 
 1. **TL;DR**: the module in 5 lines
 2. **Key concepts**: simple words + analogies
-3. **Diagrams**: ASCII
+3. **Diagrams**: ASCII architecture diagrams + images from the resources (credited)
 4. **Code snippets**: the essential patterns
 5. **Common mistakes**
-6. **Industry practice**: how it's done in real products
-7. **Resources completed**
-8. **Interview Q&A**: questions with short model answers
-9. **My weak spots**: what to revisit
+6. **🐝 In our swarm**: where the concept appears in the Testing-Agents capstone, with a real-life example
+7. **Industry practice**: how it's done in real products
+8. **Resources completed**
+9. **Interview Q&A**: questions with short model answers
+10. **My weak spots**: what to revisit
 
 ---
 
@@ -372,7 +373,7 @@ Each module gets a revision file in `notes/` (e.g. `notes/module-01-agent-loop.m
 
 | Module | Lessons | Resource done | Interview | Practical | Checkpoint | Notes | Rating |
 |---|---|---|---|---|---|---|---|
-| 0 Orientation & Setup | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | – |
+| 0 Orientation & Setup | 🔄 0.1 | 🔄 0.1 | 🔄 0.1 🟡 | ⬜ | ⬜ | 🔄 0.1 | 🟡 |
 | 1 Agent Loop | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | – |
 | 2 Harness Engineering | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | – |
 | 3 Multi-Agent Systems | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | – |
