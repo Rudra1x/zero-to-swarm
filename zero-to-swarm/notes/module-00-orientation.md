@@ -6,7 +6,7 @@
 |---|---|
 | [0.1 Big picture](#phase-01-big-picture) | 🟡 |
 | [0.2 Environment (uv)](#phase-02-environment-uv) | 🟡 |
-| 0.3 First calls | ⏳ |
+| [0.3 First calls](#phase-03-first-calls) | 📖 learned from solutions |
 
 ---
 
@@ -200,3 +200,100 @@ uv.lock          🧾 receipt                       → commit
 - **Leaked key?** → Revoke first, check logs, new key, clean history, add scanning.
 - **`ModuleNotFoundError`?** → Wrong interpreter (usually the IDE). Check `sys.executable`.
 - **Routing vs. orchestrator (asked twice)?** → Menu vs. plan made on the fly. Tickets vs. coding agent.
+
+---
+
+# Phase 0.3: First calls
+
+## 📐 The API contract
+Every API publishes a **contract** = its API reference docs.
+DeepSeek is **OpenAI-compatible** → learn the format once, use it everywhere (OpenAI, Groq, Ollama…).
+*Analogy:* a government form. Right boxes, right shape → processed. Wrong → **400 Bad Request**.
+
+**Reading API docs:** API Reference → endpoint → request body → response → run their example first.
+
+## Request
+```
+POST {base_url}/chat/completions
+Authorization: Bearer <KEY>      ← key in the HEADER, never in messages
+```
+```json
+{"model": "deepseek-chat", "messages": [...], "tools": [...], "temperature": 0.2, "max_tokens": 500}
+```
+`model` + `messages` are required. The rest are optional.
+
+## Messages: 4 roles
+| Role | Written by | Extra |
+|---|---|---|
+| `system` | You: rules | — |
+| `user` | You: task | — |
+| `assistant` | Model (copy it back into history) | may have `tool_calls` |
+| `tool` | Your code: result | `tool_call_id` |
+
+## Tool schema (JSON Schema)
+```json
+{"type": "function", "function": {
+  "name": "http_get",
+  "description": "WHEN to use it",
+  "parameters": {"type": "object",
+    "properties": {"url": {"type": "string", "description": "..."}},
+    "required": ["url"]}}}
+```
+- Types: `string` `integer` `number` `boolean` `array` `object`
+- `enum` = allowed values · `required` = must be given
+- **The description is all the model knows** → a bad description means wrong or no tool use
+
+## Response
+```
+data["choices"][0]["message"]        → reply (content or tool_calls)
+data["choices"][0]["finish_reason"]  → why it stopped
+data["usage"]                        → prompt / completion / total tokens
+```
+| `finish_reason` | Meaning |
+|---|---|
+| `stop` | Done |
+| `tool_calls` | Run a tool |
+| `length` | Cut off at `max_tokens` → don't trust the output |
+| `content_filter` | Blocked |
+
+## Stateless 🔴
+The API remembers **nothing** → send the **full history every call**.
+*Analogy:* a call center where a new person answers every time; you re-send the whole case file.
+→ Each call costs more than the last → trim or summarize long histories.
+
+## Tool call = 2 HTTP calls
+```
+CALL 1: [question + tools] ─▶ LLM ─▶ tool_calls (finish_reason = tool_calls)
+YOU:    run the function, add {role: tool, tool_call_id, content: json.dumps(result)}
+CALL 2: [full history]     ─▶ LLM ─▶ final answer (finish_reason = stop)
+```
+- **The LLM never runs tools.** It only requests. Your code is the hands.
+- Several independent tasks → **parallel tool calls** in one response.
+- `arguments` = **JSON string** → `json.loads()`; may be broken.
+- Tool errors → return an error dict (an observation), don't crash.
+
+**400 rules:**
+- Every `tool_call_id` needs a matching `tool` message
+- Tool messages go right after the assistant message that asked for them
+- `content` must be a string
+
+**Adding a tool = 3 steps:** function → schema → register in `TOOL_FUNCTIONS`. The loop doesn't change.
+
+## 🐝 In our swarm
+| Today | Testing-Agents |
+|---|---|
+| `chat()` | `llm/openai_compat.py` |
+| `http_get` / `http_post` | `tools/http_tools.py` → `send_request()` |
+| Hand-written schema | `core/tools.py` auto-generates it from Python functions |
+| `TOOL_FUNCTIONS` | Tool registry + dispatcher |
+| `messages` | Agent's short-term memory |
+| Call → tool → call, repeated | **The agent loop** (Module 1) |
+| `finish_reason` | The loop's continue / stop signal |
+| `usage` | `core/budget.py` |
+
+## ❓ Questions (learned from solutions; re-test in Module 1)
+- **Stateless?** → No memory; full history every call; cost grows each step.
+- **Tool use at HTTP level?** → Call 1 returns tool_calls → my code runs it → tool message with tool_call_id → Call 2 answer.
+- **400 after a tool request?** → Missing or mismatched tool result for a tool_call_id (or bad order, or non-string content).
+- **Model guesses instead of using the tool?** → Clear name + description, "never guess" system prompt, force with `tool_choice`.
+- **`finish_reason: length`?** → Cut off at max_tokens; don't trust it; retry with a higher limit; log it.

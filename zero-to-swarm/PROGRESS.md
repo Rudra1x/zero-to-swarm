@@ -30,7 +30,7 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 |---|---|---|---|---|---|
 | 0 | 0.1 Big picture | 🟡 | ✅ done | 🟡 32/60 (5.3) | 🟡 |
 | 0 | 0.2 Environment (uv) | ✅ hands-on | – | 🟡 35/80 (4.4) · 33/60 core (5.5) | 🟡 |
-| 0 | 0.3 First calls | – | – | – | – |
+| 0 | 0.3 First calls | 📖 solutions given | – | 📖 not scored | 📖 |
 
 ---
 
@@ -117,3 +117,13 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 | 13 | Revision | Routing vs. orchestrator | 4/10 🔴 | No examples; orchestrator unclear |
 
 **Tip given:** change `requires-python` to `>=3.12` to stop uv resolving for 3.9+ (duplicate lock entries).
+
+### Module 0 · Phase 0.3: First calls + Module 0 checkpoint
+**Date:** 2026-12-11
+
+- Lesson + 📐 format guide (Chat Completions contract) done. Wrote `first_call.py` and `first_tool_call.py`.
+- Learner asked for full solutions to the 0.3 test and the checkpoint → **📖 learned from solutions, not scored**.
+- **Re-test in Module 1 quizzes:** stateless + cost · tool call at HTTP level · 400 after tool request · model guessing instead of using tools · `finish_reason: length` · explain tool_calls fields.
+- Checkpoint (`http_post` second tool): solution provided; learner to run it and commit.
+
+**Module 0 overall: 🟡**: 0.1 🟡 · 0.2 🟡 · 0.3 📖
