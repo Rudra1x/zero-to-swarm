@@ -271,6 +271,14 @@ The API remembers **nothing** → send the **full history every call**.
 | `TOOL_FUNCTIONS` (dict) | 🧾 Waiter's order book | The LLM replies with a **name (text)**; we need text → real function |
 | `messages` (list) | 📓 Order history | API is stateless; hand over the full history every visit |
 
+**Code analogy (REST API):** LLM = API client · functions = route handlers · `TOOLS` = Swagger/OpenAPI docs · `TOOL_FUNCTIONS` = router · `messages` = full log resent because there's no session.
+```
+input()  →  "http_get"  →  TOOL_FUNCTIONS["http_get"]  →  http_get(url)  →  result
+  LLM    →  "http_get"  →  TOOL_FUNCTIONS["http_get"]  →  http_get(url)  →  result
+```
+The LLM's choice is **just a string**, like `input()`. The router turns it into a real function call.
+**Interview line:** "The LLM requests a tool by name; my code looks it up in the router, runs it on my machine, and sends the result back in messages."
+
 **One name links all three:** `def http_get` = `"name": "http_get"` = `{"http_get": http_get}`. A mismatch → `KeyError`.
 🐝 Capstone: a `@tool` decorator writes the menu + order book automatically from the function.
 
