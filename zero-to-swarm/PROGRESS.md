@@ -31,6 +31,7 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 | 0 | 0.1 Big picture | 🟡 | ✅ done | 🟡 32/60 (5.3) | 🟡 |
 | 0 | 0.2 Environment (uv) | ✅ hands-on | – | 🟡 35/80 (4.4) · 33/60 core (5.5) | 🟡 |
 | 0 | 0.3 First calls | 📖 solutions given | – | 📖 not scored | 📖 |
+| 1 | 1.1 What is an agent | 🟡 (definition 7/10) | ⏳ HF Unit 1 | – | 🟡 |
 
 ---
 
@@ -127,3 +128,13 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 - Checkpoint (`http_post` second tool): solution provided; learner to run it and commit.
 
 **Module 0 overall: 🟡**: 0.1 🟡 · 0.2 🟡 · 0.3 📖
+
+### Module 1 · Phase 1.1: What is an agent
+**Date:** 2026-12-12
+
+- Lesson: why loops (dependent steps), Agent = LLM + Tools + Loop, autonomy ladder, loop pseudo-code.
+- Hands-on: `practice/module-01/fake_agent_loop.py` (scripted fake LLM).
+- Break 1 (MAX_STEPS=2) ✅ · Break 2 🟡 (expected StopIteration; likely MAX_STEPS still 2) · Break 3: didn't get it at first → learned: fake LLM = mock, doesn't read messages; real LLMs can also claim unsupported bugs → verifier.
+- Predictions: terminal cleared, not reported (answers: 4 steps, 9 messages, 🧠 2 → 8).
+- One-sentence definition: 🟡 7/10: right ideas, too long; agent doesn't define its own rules.
+- Resource: Hugging Face Agents Course Unit 1 ⏳
