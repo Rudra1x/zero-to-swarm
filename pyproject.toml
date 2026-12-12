@@ -2,7 +2,7 @@
 name = "testagents"
 version = "0.1.0"
 description = "An agent swarm harness for testing software and agentic systems"
-requires-python = ">=3.9"
+requires-python = ">=3.12"
 dependencies = [
     "httpx>=0.27",
     "pydantic>=2.6",
