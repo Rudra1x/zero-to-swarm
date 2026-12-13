@@ -67,6 +67,24 @@ repeat (max N times):
 - Script runs out → `StopIteration` crash → agents can end **without an answer**; the harness must handle it.
 - Server returned 200 but the fake still said "500 bug" → even **real** LLMs can claim bugs without evidence (hallucination) → **always verify findings**.
 
+## Faked observations 🔴 (from HF Unit 1)
+The model requests a tool, then **keeps writing** and **invents the result**:
+```
+Action: get_weather(London)
+Observation: sunny, 25°C     ← ❌ written by the MODEL, tool never ran
+```
+**Why:** an LLM is autocomplete; after "Action" the likely next text is "Observation".
+*Analogy:* a student writes "I will measure" then "Result: 25°C" without measuring.
+**Fix:** stop generating at `Observation:` (`stop=["Observation:"]`); **your code** runs the tool and writes the real Observation.
+🔑 Model writes Thought + Action only. **Observation always comes from code.**
+
+| Problem | Fix |
+|---|---|
+| Model **skips** the tool (answers from memory) | Clear description, "never guess", `tool_choice` |
+| Model **fakes** the observation | Stop before Observation |
+
+Native tool calling does the stop for you → `finish_reason: tool_calls`.
+
 ## 🐝 In our swarm
 | Today | Testing-Agents |
 |---|---|
@@ -80,3 +98,4 @@ repeat (max N times):
 - **Agent vs. workflow in one sentence?** → Code decides steps in advance vs. the LLM decides the next step in a loop from tool results.
 - **Who makes the agent's rules?** → You (system prompt, tools, limits). The agent only picks steps.
 - **Why did the fake still say 500?** → It's a mock: scripted, doesn't read messages. The 200 *was* in memory.
+- **Why stop before Observation?** → LLMs autocomplete and may invent tool results; stopping forces the real result to come from our code. (I first thought the model skipped the tool; actually it faked the result.)

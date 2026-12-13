@@ -31,7 +31,7 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 | 0 | 0.1 Big picture | 🟡 | ✅ done | 🟡 32/60 (5.3) | 🟡 |
 | 0 | 0.2 Environment (uv) | ✅ hands-on | – | 🟡 35/80 (4.4) · 33/60 core (5.5) | 🟡 |
 | 0 | 0.3 First calls | 📖 solutions given | – | 📖 not scored | 📖 |
-| 1 | 1.1 What is an agent | 🟡 (definition 7/10) | ⏳ HF Unit 1 | – | 🟡 |
+| 1 | 1.1 What is an agent | 🟡 (definition 7/10) | ✅ HF Unit 1 | – | 🟡 |
 
 ---
 
@@ -137,4 +137,4 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 - Break 1 (MAX_STEPS=2) ✅ · Break 2 🟡 (expected StopIteration; likely MAX_STEPS still 2) · Break 3: didn't get it at first → learned: fake LLM = mock, doesn't read messages; real LLMs can also claim unsupported bugs → verifier.
 - Predictions: terminal cleared, not reported (answers: 4 steps, 9 messages, 🧠 2 → 8).
 - One-sentence definition: 🟡 7/10: right ideas, too long; agent doesn't define its own rules.
-- Resource: Hugging Face Agents Course Unit 1 ⏳
+- Resource: ✅ Hugging Face Agents Course Unit 1 (2026-12-13). New to learner: frameworks/ready-made tool libraries; the "stop before Observation" fix for hallucinated observations. Learner first thought the model skipped the tool → corrected: it requested the tool, then *invented* the result.
