@@ -32,6 +32,7 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 | 0 | 0.2 Environment (uv) | ✅ hands-on | – | 🟡 35/80 (4.4) · 33/60 core (5.5) | 🟡 |
 | 0 | 0.3 First calls | 📖 solutions given | – | 📖 not scored | 📖 |
 | 1 | 1.1 What is an agent | 🟡 (definition 7/10) | ✅ HF Unit 1 | – | 🟡 |
+| 1 | 1.2 ReAct | ✅ v1–v5 built · 📄 blank page copied (retry) | ✅ ReAct abstract + Fig. 1 | 🟡 31/60 (5.2) | 🟡 |
 
 ---
 
@@ -53,6 +54,11 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 | Leaked key: revoke FIRST; .gitignore later doesn't remove it from history | 0.2 Q8 | 🔁 revisit |
 | ModuleNotFoundError #1 cause: IDE using wrong interpreter; `python -m pip`; `sys.executable` | 0.2 Q9 | 🔁 revisit |
 | Routing (fixed menu) vs. orchestrator-workers (plan made at runtime): with examples | 0.2 Q13 | 🔁 revisit (2nd time) |
+| 🔴 Write the agent loop from memory (blank page copied from react_agent.py) | 1.2 blank page | 🔁 retry A/B/C |
+| 🔴 `finish_reason: "length"` = output cut at max_tokens → broken Action JSON | 0.3 → 1.2 Q6 1/10 | 🔁 revisit (2nd time) |
+| 🔴 Why agents don't finish: no stopping rule, no discovery, unrecoverable errors, low limit | 1.2 Q3 | 🔁 revisit |
+| Error observations are written for the MODEL: what's wrong + how to fix + valid options | 1.2 Q4 | 🔁 revisit |
+| LLM "fakes" Observation because it's the most likely next text, not "to be fast" | 1.2 Q2 | 🔁 revisit |
 
 ---
 
@@ -138,3 +144,24 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 - Predictions: terminal cleared, not reported (answers: 4 steps, 9 messages, 🧠 2 → 8).
 - One-sentence definition: 🟡 7/10: right ideas, too long; agent doesn't define its own rules.
 - Resource: ✅ Hugging Face Agents Course Unit 1 (2026-12-13). New to learner: frameworks/ready-made tool libraries; the "stop before Observation" fix for hallucinated observations. Learner first thought the model skipped the tool → corrected: it requested the tool, then *invented* the result.
+
+### Module 1 · Phase 1.2: ReAct
+**Date:** 2026-12-14 → 2026-12-16
+
+- Lesson: text ReAct (`react_agent.py`) with a real DeepSeek run. Found a design flaw: no endpoint map → 8 steps of 404 guesses → fixed with a `/` endpoint.
+- Breaks: no stop → DeepSeek still obeyed (prompt = request, stop = guarantee) · no format rules → DSML native markup leaked as text.
+- Learner asked for a better way to learn code → new method: 🦴 skeleton · 🧰 toolkit drill · 🪜 v1–v5 · 🔍 predict/trace · 📄 blank page.
+- 🧰 Toolkit drill done (predictions not reported). v1–v3 typed; v4/v5 read, not typed. Predictions/break results mostly skipped → answer keys given.
+- Real-run lesson: without a stopping rule the model never finished (12 steps); with "STOP at first 5xx" it finished at step 7–8.
+- 📄 **Blank page: not scored**: file was a copy of `react_agent.py` (and missed the `/` map, stopping rule, tool-crash catch). Retry split into A (llm) / B (tools+parse) / C (loop).
+- Resource: ✅ ReAct paper abstract + Figure 1.
+
+**Quiz: 🟡 31/60 (5.2)**
+| Q | Topic | Score | Main gap |
+|---|---|---|---|
+| 1 | What ReAct fixes vs. Act-only | 6/10 🟡 | Missed reason-only hallucination + grounding |
+| 2 | Why stop even with prompt rule | 6/10 🟡 | Autoregressive ✅; "as fast as possible" is wrong: it's the likely next text |
+| 3 | 10 steps, no Final Answer | 4/10 🔴 | Missed stopping rule, discovery, errors; fixes unclear |
+| 4 | Errors as observations | 6/10 🟡 | Why ✅; good error is for the model, not a developer |
+| 5 | Stateless + cost (0.3 re-test) | 8/10 ✅ | Good; bonus: compaction/summarization |
+| 6 | `finish_reason: length` (0.3 re-test) | 1/10 🔴 | Didn't know: output truncated at max_tokens |
