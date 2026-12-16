@@ -186,6 +186,9 @@ smolagents / OpenAI Agents SDK: `agent.run("Find bugs")` hides the loop, history
 - 🔴 **Q3 10 steps, no Final Answer?** → Main cause we saw: **no stopping rule**. Also: no map (wandering), errors it can't recover from, limit too low. Fixes: "STOP and write Final Answer when…", give a discovery endpoint/spec, helpful errors, budget + report. (Not "add more loops".)
 - 🟡 **Q4 Good error message?** → It's read by the **model**, not a developer: what's wrong + exact fix + valid options.
 - 🔴 **Q6 `finish_reason: "length"`?** → Output **cut off** at `max_tokens`/context limit. In our loop: Action JSON cut mid-way → `JSONDecodeError`, or a cut-off Final Answer. Fix: raise `max_tokens`, check `finish_reason`, retry/continue.
+  - v4 → crashes (uncaught `JSONDecodeError`, loud). v5 → caught, model blamed, retries, cut again → **silent money loop**.
+  - ⚠️ A cut at a sentence end **looks complete** → user trusts a half report. Always check `finish_reason` before trusting text.
+  - ✅ Re-check after re-explain: both answers correct (2026-12-16).
 
 ## Weak spots
 - 🔴 Writing the loop **from memory** (blank page was copied → retry A/B/C pending)

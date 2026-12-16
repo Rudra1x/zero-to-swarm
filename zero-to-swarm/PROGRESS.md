@@ -55,7 +55,7 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 | ModuleNotFoundError #1 cause: IDE using wrong interpreter; `python -m pip`; `sys.executable` | 0.2 Q9 | 🔁 revisit |
 | Routing (fixed menu) vs. orchestrator-workers (plan made at runtime): with examples | 0.2 Q13 | 🔁 revisit (2nd time) |
 | 🔴 Write the agent loop from memory (blank page copied from react_agent.py) | 1.2 blank page | 🔁 retry A/B/C |
-| 🔴 `finish_reason: "length"` = output cut at max_tokens → broken Action JSON | 0.3 → 1.2 Q6 1/10 | 🔁 revisit (2nd time) |
+| 🔴 `finish_reason: "length"` = output cut at max_tokens → broken Action JSON | 0.3 → 1.2 Q6 1/10 → re-check ✅ | 🔁 revisit once more in a later quiz |
 | 🔴 Why agents don't finish: no stopping rule, no discovery, unrecoverable errors, low limit | 1.2 Q3 | 🔁 revisit |
 | Error observations are written for the MODEL: what's wrong + how to fix + valid options | 1.2 Q4 | 🔁 revisit |
 | LLM "fakes" Observation because it's the most likely next text, not "to be fast" | 1.2 Q2 | 🔁 revisit |
