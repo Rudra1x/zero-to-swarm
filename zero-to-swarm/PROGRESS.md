@@ -33,6 +33,7 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 | 0 | 0.3 First calls | 📖 solutions given | – | 📖 not scored | 📖 |
 | 1 | 1.1 What is an agent | 🟡 (definition 7/10) | ✅ HF Unit 1 | – | 🟡 |
 | 1 | 1.2 ReAct | ✅ v1–v5 built · 📄 blank page copied (retry) | ✅ ReAct abstract + Fig. 1 | 🟡 31/60 (5.2) | 🟡 |
+| 1 | 1.3 Native tool-calling loop | ✅ W1–W4 built (real APIs) | – | 📖 solutions given (recall) | 📖 |
 
 ---
 
@@ -59,6 +60,9 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 | 🔴 Why agents don't finish: no stopping rule, no discovery, unrecoverable errors, low limit | 1.2 Q3 | 🔁 revisit |
 | Error observations are written for the MODEL: what's wrong + how to fix + valid options | 1.2 Q4 | 🔁 revisit |
 | LLM "fakes" Observation because it's the most likely next text, not "to be fast" | 1.2 Q2 | 🔁 revisit |
+| 🔴 Recall: 1.3 quiz Q1–Q5 (done signal, assistant msg before tool msgs, tool_call_id, ACI, hallucination with tools) | 1.3 quiz 📖 | 🔁 re-test next session |
+| 🔴 Narrow vs. broad `except` (known failure vs. unpredictable boundary) | 1.3 P3 | 🔁 revisit |
+| Only independent tool calls can run in parallel | 1.3 P1 | 🔁 revisit |
 
 ---
 
@@ -165,3 +169,13 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 | 4 | Errors as observations | 6/10 🟡 | Why ✅; good error is for the model, not a developer |
 | 5 | Stateless + cost (0.3 re-test) | 8/10 ✅ | Good; bonus: compaction/summarization |
 | 6 | `finish_reason: length` (0.3 re-test) | 1/10 🔴 | Didn't know: output truncated at max_tokens |
+
+### Module 1 · Phase 1.3: Native tool-calling loop
+**Date:** 2026-12-16 → 2026-12-18
+
+- Learner asked to drop the fake orders-API example → redesigned with a **travel assistant on real free APIs** (Open-Meteo, Wikipedia).
+- Built W1 (see tool_calls) → W2 (one round trip) → W3 (loop, no tool_calls = done) → W4 (3 tools + `run_tool` safe dispatch + `raise_for_status` + finish_reason length check).
+- Syntax errors in W1/W2 (brackets, `"choice"` typo, leftover code) fixed with the learner; copy-whole-file confusion twice → rule: copy up to `TOOL_FUNCTIONS`. `...` pasted literally → Ellipsis lesson.
+- Predictions: W2 call 2 🟡 (expected answer; really another tool call) · W3 P1 ✅ P2 🟡 P3 ✅ · W4 P1 🟡 P2 ✅ P3 🔴.
+- Breaks: ACI fix ✅ (contradiction gone) · broken weather URL → retried once, honest answer ✅ · prompt policy removed → still honest · **Zzyzx → hallucination with tools** (big lesson → verifier).
+- Quiz: 📖 learner asked for solutions (recall difficulty) → not scored; re-test Q1–Q5 next session. Flashcards added to notes.

@@ -6,7 +6,7 @@
 |---|---|
 | [1.1 What is an agent](#phase-11-what-is-an-agent) | 🟡 |
 | [1.2 ReAct](#phase-12-react) | 🟡 |
-| 1.3 Build the real loop | ⏳ |
+| [1.3 Native tool-calling loop](#phase-13-native-tool-calling-loop) | 📖 |
 | 1.4 Stop conditions | ⏳ |
 | 1.5 Observations | ⏳ |
 | 1.6 Planning & reflection | ⏳ |
@@ -193,3 +193,95 @@ smolagents / OpenAI Agents SDK: `agent.run("Find bugs")` hides the loop, history
 ## Weak spots
 - 🔴 Writing the loop **from memory** (blank page was copied → retry A/B/C pending)
 - 🔴 `finish_reason: length` · 🔴 why agents don't finish
+
+---
+
+# Phase 1.3: Native tool-calling loop
+
+Example: **travel assistant** with real free APIs (Open-Meteo weather + geocoding, Wikipedia). No API keys.
+`"Eiffel Tower" → wiki_summary → get_coordinates("Paris") → get_weather(48.85, 2.35) → "100% rain, take one ☔"`
+
+## Why native (not text ReAct)
+| Text ReAct hack | Native replacement |
+|---|---|
+| Tool described in prompt | `tools=[…]` JSON Schema |
+| `parse_action()` scans text | `message.tool_calls[]` (structured) |
+| `stop=["Observation:"]` | `finish_reason: "tool_calls"` |
+| `"Observation: …"` as user msg | `role: "tool"` + `tool_call_id` |
+| `"Final Answer:" in text` | **no `tool_calls` → done** |
+| 1 action per step | **several** calls per step (parallel) |
+Models are **trained** on native → production uses it.
+
+## 📐 The 3 shapes
+```
+① request   tools: [{type:function, function:{name, description, parameters (JSON Schema)}}]
+② response  message: {role: assistant, content: "thought or ''",
+                      tool_calls: [{id, type:function, function:{name, arguments: "<JSON STRING>"}}]}
+            finish_reason: "tool_calls"
+③ you send  {role: tool, tool_call_id: <same id>, content: "<string>"}   ← one per call
+```
+- `arguments` is a **string** → `json.loads`. Tool `content` must be a **string** → `json.dumps`.
+- *Coat check:* the model gives a ticket (`id`), you return the coat with the same ticket.
+
+## The loop (W3)
+```python
+for step in range(1, MAX_STEPS + 1):
+    msg = llm(messages); messages.append(msg)        # keep assistant msg WITH tool_calls
+    tool_calls = msg.get("tool_calls") or []          # missing or None → []
+    if not tool_calls: print(msg["content"]); break   # exit door
+    for call in tool_calls:
+        messages.append({"role": "tool", "tool_call_id": call["id"], "content": run_tool(call)})
+else: print("⛔ hit MAX_STEPS")
+```
+- Messages = `2 + 2×(tool steps) + 1`; parallel calls add 1 assistant + N tool msgs per step.
+- Parallel saves **steps**, not messages. Only **independent** calls can be parallel (3 cities ✅; city → coords → weather ❌).
+
+## Safe dispatch: `run_tool()` (W4)
+Every failure → `{"error": …}` string → model reads it → retries or answers honestly. Agent never crashes.
+| Door | Catch |
+|---|---|
+| Unknown tool | `name not in TOOL_FUNCTIONS` → list available tools |
+| Bad JSON args | `except json.JSONDecodeError` (**narrow**: one known failure) |
+| Tool crash (network, 404, KeyError, wrong args) | `except Exception` (**broad**: unpredictable outside world), report `type(e).__name__` |
+🔴 Rule: **catch narrowly where you know the failure, broadly at the boundary with unpredictable code.**
+- `r.raise_for_status()` → fail early with a clear reason (not a confusing `KeyError` later).
+- Prompt error policy: "retry once, then tell the user honestly" → **graceful degradation**.
+
+## What the real runs taught 🔑
+- 🟡 **ACI (agent–computer interface):** `"days": [..], "rain": [100, 0]` → model contradicted itself. Labeled `"tomorrow": {...}` → clear. Design tool outputs **for the model**.
+- **One bad API reply killed W3** (`KeyError: 'current'`) → why `run_tool` exists.
+- 🔴 **Hallucination WITH tools (Zzyzx):** no "Zzyzx Tower" exists; model found the place Zzyzx and claimed the tower is there. Every tool result was real, the **conclusion** was false → tools reduce hallucination, don't remove it → **verifier**.
+- Python: `...` is a real value (`Ellipsis`) → `json.dumps` crash. Copy files only up to `TOOL_FUNCTIONS`.
+
+## 🧰 Same thing in a framework
+OpenAI Agents SDK `@function_tool` / smolagents `@tool` build the JSON Schema from your function; `Runner.run()` / `agent.run()` hide the loop, `tool_call_id` matching and error feedback.
+
+## 🐝 In our swarm
+| Today | Testing-Agents |
+|---|---|
+| Native loop | `core/agent.py` |
+| `TOOLS` + `run_tool()` | `core/tools.py`: one choke point → later timeouts, traces, permissions, retries |
+| Labeled, trimmed outputs | `tools/http_tools.py` returns `{"status", "body_preview"}` |
+| Zzyzx false claim | `agents/verifier.py` re-checks the claim |
+| Real life | Claude Code: failed command → error result to the model, session continues |
+
+## Interview Q&A
+- **How does a native agent know it's done?** → No `tool_calls` in the reply.
+- **Why `tool_call_id`?** → Matches each result to its request (needed for parallel calls).
+- **Tool throws an exception?** → Catch at dispatch, return it as an error tool message; the model adapts.
+- **What is ACI?** → Designing tools (names, descriptions, outputs, errors) as a UI for the LLM.
+
+## 🃏 Flashcards (cover the answer, recall, check)
+- Done signal in native loop? → **no `tool_calls`**
+- What 3 hacks did native replace? → **parse_action, stop sequence, "Final Answer"**
+- Skip appending the assistant msg? → **400: tool must follow tool_calls**
+- 3 calls in one turn → send back? → **3 tool msgs, matched by `tool_call_id`**
+- `arguments` type? → **string → json.loads**
+- Labeled vs positional output? → **labeled (ACI)**
+- Narrow vs broad except? → **narrow where failure is known; broad around unpredictable tools**
+- Tools worked but answer false? → **model glued facts → verifier**
+
+## ❓ Questions I missed (1.3)
+- 🟡 **P1 parallel wiki + coords?** → Only possible because the model *guessed* Paris; dependent calls must be sequential.
+- 🔴 **P3 why `Exception` around tool but `JSONDecodeError` around json.loads?** → Narrow where you know the one failure; broad at the unpredictable boundary.
+- 📖 **Quiz Q1–Q5:** learned from solutions (recall difficulty) → re-test next session.
