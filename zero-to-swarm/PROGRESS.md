@@ -34,6 +34,7 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 | 1 | 1.1 What is an agent | 🟡 (definition 7/10) | ✅ HF Unit 1 | – | 🟡 |
 | 1 | 1.2 ReAct | ✅ v1–v5 built · 📄 blank page copied (retry) | ✅ ReAct abstract + Fig. 1 | 🟡 31/60 (5.2) | 🟡 |
 | 1 | 1.3 Native tool-calling loop | ✅ W1–W4 built (real APIs) | – | 📖 solutions given (recall) | 📖 |
+| 1 | 1.4 Stop conditions | ✅ W5 built + break run | – | 🟡 P1 🟡 · P2 🟡 · P3 ✅ | 🟡 |
 
 ---
 
@@ -63,6 +64,8 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 | 🔴 Recall: 1.3 quiz Q1–Q5 (done signal, assistant msg before tool msgs, tool_call_id, ACI, hallucination with tools) | 1.3 quiz 📖 | 🔁 re-test next session |
 | 🔴 Narrow vs. broad `except` (known failure vs. unpredictable boundary) | 1.3 P3 | 🔁 revisit |
 | Only independent tool calls can run in parallel | 1.3 P1 | 🔁 revisit |
+| Graceful exit only runs when stop_reason != "done" | 1.4 P1 | 🔁 revisit |
+| Why reset errors_in_a_row: avoid false stops from scattered errors | 1.4 P2 | 🔁 revisit |
 
 ---
 
@@ -179,3 +182,11 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 - Predictions: W2 call 2 🟡 (expected answer; really another tool call) · W3 P1 ✅ P2 🟡 P3 ✅ · W4 P1 🟡 P2 ✅ P3 🔴.
 - Breaks: ACI fix ✅ (contradiction gone) · broken weather URL → retried once, honest answer ✅ · prompt policy removed → still honest · **Zzyzx → hallucination with tools** (big lesson → verifier).
 - Quiz: 📖 learner asked for solutions (recall difficulty) → not scored; re-test Q1–Q5 next session. Flashcards added to notes.
+
+### Module 1 · Phase 1.4: Stop conditions
+**Date:** 2026-12-18 → 2026-12-20
+
+- Lesson: 5 failure modes, 5 stop conditions (done, loop detector, consecutive-error budget, MAX_STEPS, graceful exit with tools off) + `stop_reason`.
+- Built `w5_stop.py`. Break (forecastX + no error policy + insistent user): LOOP blocked at step 4 → `too_many_errors` → honest best-effort answer. Model obeyed the user; code stopped it.
+- P1 🟡 (thought the graceful exit runs on a normal run) · P2 🟡 (reset idea right, missed the false-stop reason) · P3 ✅ (proposed normalizing the key by rounding: good instinct).
+- Learner also asked for course size and a reusable master study prompt → `MASTER_STUDY_PROMPT.md` (2026-12-18).

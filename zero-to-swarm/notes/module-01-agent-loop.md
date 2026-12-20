@@ -7,7 +7,7 @@
 | [1.1 What is an agent](#phase-11-what-is-an-agent) | 🟡 |
 | [1.2 ReAct](#phase-12-react) | 🟡 |
 | [1.3 Native tool-calling loop](#phase-13-native-tool-calling-loop) | 📖 |
-| 1.4 Stop conditions | ⏳ |
+| [1.4 Stop conditions](#phase-14-stop-conditions) | 🟡 |
 | 1.5 Observations | ⏳ |
 | 1.6 Planning & reflection | ⏳ |
 | 1.7 Memory | ⏳ |
@@ -285,3 +285,69 @@ OpenAI Agents SDK `@function_tool` / smolagents `@tool` build the JSON Schema fr
 - 🟡 **P1 parallel wiki + coords?** → Only possible because the model *guessed* Paris; dependent calls must be sequential.
 - 🔴 **P3 why `Exception` around tool but `JSONDecodeError` around json.loads?** → Narrow where you know the one failure; broad at the unpredictable boundary.
 - 📖 **Quiz Q1–Q5:** learned from solutions (recall difficulty) → re-test next session.
+
+---
+
+# Phase 1.4: Stop conditions
+
+## Why
+2 stops (answer, MAX_STEPS) aren't enough: agents **get stuck**, every stuck step costs money, and hitting MAX_STEPS used to give the user **nothing**.
+| Failure mode | Looks like |
+|---|---|
+| 🔁 Repeat loop | same tool + same args again and again |
+| 🏓 Ping-pong | A → B → A → B |
+| 💥 Error loop | dead API, keeps retrying |
+| 🤔 Never satisfied | "one more check" forever (1.2 agent) |
+| ✂️ Truncation loop | `length` → bad JSON → retry → cut again |
+*GPS analogy:* arrive (done) · "rerouting" (loop) · roads closed → best route it has (graceful exit) · never goes blank.
+
+## The 5 stop conditions
+```
+① DONE          no tool_calls                     → ✅ answer
+② LOOP          same (tool, args) > MAX_REPEATS   → don't run; send "LOOP" error
+③ ERRORS        N errors IN A ROW                 → 🧯 stop
+④ BUDGET        MAX_STEPS (later: tokens, $, time)→ ⛔ stop
+⑤ GRACEFUL EXIT not done → 1 last call, tools OFF → best answer + what's missing
+   + stop_reason recorded
+```
+🔑 **An agent always ends with an answer AND a reason, never silence.**
+🔑 **The model decides when to stop; the harness decides when it MUST stop.**
+
+## Key code ideas (W5)
+- `seen[(name, arguments)] += 1`: a **tuple** can be a dict key (a list can't).
+- Blocked call returns an error **explaining why** → model can change approach.
+- `errors_in_a_row` **resets on success** 🟡 → counts a real outage, not scattered normal mistakes. No reset → 3 small errors over 9 steps would kill a healthy agent (false stop).
+- `llm(messages, use_tools=False)` → no tools in request → model **must** answer (removing tools = guarantee, like the stop sequence).
+- Graceful exit runs **only if** `stop_reason != "done"` 🟡 (it's the backup plan).
+- **Normalize the loop key** ✅ (my idea): `round` floats + `json.dumps(sort_keys=True)` → `48.853` ≈ `48.85`. Can't catch every disguised repeat → error budget + MAX_STEPS are backstops.
+
+## Real runs
+- With the error policy in the prompt → retried once, honest answer. **System prompt beat the user's "keep trying".**
+- No policy + insistent user → model said "Retrying again" (obeyed the user) → LOOP blocked at step 4 → 3 errors in a row → `too_many_errors` → honest best-effort answer (what failed + what's missing + labelled guess).
+
+## 🧰 Same thing in a framework
+OpenAI Agents SDK `max_turns` (raises `MaxTurnsExceeded`) · LangGraph `recursion_limit` · smolagents `max_steps` + final answer call. Loop detection / error budgets are usually yours to add.
+
+## 🐝 In our swarm
+| Today | Testing-Agents |
+|---|---|
+| MAX_STEPS / MAX_ERRORS / MAX_REPEATS | `core/budget.py` (+ tokens, $, time in 2.3) |
+| `stop_reason` | saved per agent in run report + `core/trace.py` |
+| Graceful exit | tester out of budget still submits **partial findings** |
+| Loop detector | stops the API tester hammering one failing endpoint |
+
+## Interview Q&A
+- **How do you stop an agent looping forever?** → Several layers: done check, max steps, repeat detection, consecutive-error budget, token/time budget; then a forced final answer and a recorded stop reason.
+- **Why "errors in a row", not total errors?** → Consecutive errors mean the tool is down; scattered ones are normal and shouldn't stop a healthy run.
+- **How do you force a final answer?** → Call once more without `tools`.
+
+## 🃏 Flashcards
+- Graceful exit runs when? → **stop_reason != "done"**
+- Why reset `errors_in_a_row`? → **count outages, not scattered mistakes**
+- Force a text answer? → **call without tools**
+- Loop key misses `48.853` vs `48.85`? → **normalize (round + sort_keys)**; backstops: error budget, MAX_STEPS
+- Who decides when to stop? → **model: when to stop; harness: when it must**
+
+## ❓ Questions I missed (1.4)
+- 🟡 **P1:** said the graceful exit runs on a normal run → no, only when not `done`.
+- 🟡 **P2:** reset reason = avoid a **false stop** from scattered errors (not "to know where the error is").
