@@ -290,6 +290,8 @@ OpenAI Agents SDK `@function_tool` / smolagents `@tool` build the JSON Schema fr
 
 # Phase 1.4: Stop conditions
 
+**TL;DR:** stuck agents burn money → stop them in layers (done · loop · errors in a row · max steps) → always finish with a best-effort answer and a recorded `stop_reason`.
+
 ## Why
 2 stops (answer, MAX_STEPS) aren't enough: agents **get stuck**, every stuck step costs money, and hitting MAX_STEPS used to give the user **nothing**.
 | Failure mode | Looks like |
@@ -325,6 +327,24 @@ OpenAI Agents SDK `@function_tool` / smolagents `@tool` build the JSON Schema fr
 - With the error policy in the prompt → retried once, honest answer. **System prompt beat the user's "keep trying".**
 - No policy + insistent user → model said "Retrying again" (obeyed the user) → LOOP blocked at step 4 → 3 errors in a row → `too_many_errors` → honest best-effort answer (what failed + what's missing + labelled guess).
 
+## 🏭 Industry practice
+- Layered limits: steps + tokens + cost + wall-clock time, per agent **and** per run.
+- Every run ends with a **stop reason** in logs/traces → dashboards count "gave up" vs "done".
+- Repeated-call detection and "forced final answer" are standard in coding agents and research agents.
+- Retry limits live in **code**, not only in the prompt (prompt = request, code = guarantee).
+
+## ⚠️ Mistakes to avoid
+- Only MAX_STEPS → user gets nothing when it's hit.
+- Counting **total** errors instead of **in a row** → false stops.
+- Exact-string loop keys only → disguised repeats slip through (normalize; keep backstops).
+- Breaking out **before** sending tool results → next call 400s (tool msgs must answer every call).
+- Trusting the prompt alone to stop retries.
+
+## 📚 Resources
+- OpenAI Agents SDK: running agents, `max_turns`: https://openai.github.io/openai-agents-python/running_agents/
+- LangGraph recursion limit: https://langchain-ai.github.io/langgraph/concepts/low_level/#recursion-limit
+- Hugging Face smolagents `max_steps`: https://huggingface.co/docs/smolagents/index
+
 ## 🧰 Same thing in a framework
 OpenAI Agents SDK `max_turns` (raises `MaxTurnsExceeded`) · LangGraph `recursion_limit` · smolagents `max_steps` + final answer call. Loop detection / error budgets are usually yours to add.
 
@@ -340,6 +360,9 @@ OpenAI Agents SDK `max_turns` (raises `MaxTurnsExceeded`) · LangGraph `recursio
 - **How do you stop an agent looping forever?** → Several layers: done check, max steps, repeat detection, consecutive-error budget, token/time budget; then a forced final answer and a recorded stop reason.
 - **Why "errors in a row", not total errors?** → Consecutive errors mean the tool is down; scattered ones are normal and shouldn't stop a healthy run.
 - **How do you force a final answer?** → Call once more without `tools`.
+
+## Weak spots
+- 🟡 When the graceful exit runs · 🟡 why the error counter resets
 
 ## 🃏 Flashcards
 - Graceful exit runs when? → **stop_reason != "done"**
