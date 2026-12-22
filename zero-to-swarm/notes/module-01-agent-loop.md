@@ -9,7 +9,7 @@
 | [1.3 Native tool-calling loop](#phase-13-native-tool-calling-loop) | 📖 |
 | [1.4 Stop conditions](#phase-14-stop-conditions) | 🟡 |
 | [1.5 Observations](#phase-15-observations-big-tool-outputs) | 📖 |
-| 1.6 Planning & reflection | ⏳ |
+| [1.6 Planning & reflection](#phase-16-planning--reflection) | 🟡 |
 | 1.7 Memory | ⏳ |
 
 ---
@@ -442,3 +442,72 @@ HTTP tester returns status + key headers + `body_preview` · code tester uses `g
 
 ## Status
 📖 Lesson read; experiment file `o1_observations.py` ready but **not run yet** (learner moved on to 1.6).
+
+---
+
+# Phase 1.6: Planning & reflection
+
+**TL;DR:** a basic agent never thinks ahead and never checks its own answer. Add a **planner** (one call that writes the steps first) and a **critic** (one call that checks the draft against the tool results). It costs 2 extra calls.
+*Exam analogy:* read all the questions and plan → write → check before handing in.
+
+## The two patterns
+```
+PLAN-THEN-ACT                          REFLECTION
+question → planner (no tools)          draft → critic (no tools, JSON) → {"ok": false, "problems": [...]}
+        → numbered plan                        not ok → problems sent back → agent fixes → new draft
+        → normal loop, plan in system prompt   (max MAX_REVISIONS)
+```
+- Critic loop = Anthropic's **evaluator-optimizer** pattern (Module 0 🔴 weak spot: now you've built it).
+- Papers: Plan-and-Solve (2023), Reflexion (2023), Self-Refine (2023).
+
+## 📐 JSON mode
+`"response_format": {"type": "json_object"}`. DeepSeek needs the word **"json"** in the prompt + an example shape. Then `json.loads(reply)` gives a dict your code can check.
+
+## Key code ideas
+- `llm(..., use_tools=False)` for planner and critic → they can't start acting.
+- Plan added to `SYSTEM_PROMPT` → every call sees the whole job.
+- "No tool_calls" is now only a **draft**; final only after the critic says ok (or the revision limit).
+- Critic sees only `role == "tool"` messages → it judges **backing**, not "sounds right".
+- `MAX_REVISIONS` stops a picky critic from looping forever.
+
+## Real runs
+- Planner: 5 steps, marked parallel ones → agent did neat pairs (2 wiki → 2 coords → 2 weather).
+- "Confident assistant" break: draft said "330 m, 1,665 steps" from memory → critic `ok: false` ("not in the tool results") → fixed answer said it couldn't source the numbers.
+- Zzyzx with a plan: the draft itself said "can't confirm the tower exists" → critic approved.
+
+## ⚖️ Trade-offs
+- +2 calls → more cost and waiting.
+- Critic checks **backing, not truth** (330 m is true, still flagged). Good for testers: report only what you can prove.
+- Can be too picky ("damp-feeling day").
+- Same model checking itself shares its blind spots → separate verifier / different evidence (Module 5).
+- 🟡 **Critic (no tools) = judges given evidence. Verifier (with tools) = re-runs steps to reproduce.** Both are valid designs.
+
+## 🐝 In our swarm
+Planner → `agents/orchestrator.py` writes the test plan (Module 3) · Critic → `agents/verifier.py` checks findings against evidence · findings without proof are dropped. Real life: code review before merge.
+
+## Interview Q&A
+- **Plan-then-act vs ReAct?** → ReAct picks one step at a time; plan-then-act writes the steps first, so it skips fewer parts on multi-part tasks.
+- **What is reflection?** → A second call reviews the draft against evidence and sends problems back for a fix (evaluator-optimizer).
+- **Why can self-critique fail?** → Same model, same blind spots, likes its own answers → use different evidence or a separate verifier.
+
+## 🃏 Flashcards (cover the answer, try to say it, then check)
+- **What does the planner do?**
+  → Before any tool runs, one extra call writes a numbered list of steps. The list is added to the system prompt so the agent follows it and doesn't forget a part.
+- **What does the critic do?**
+  → When the agent has a draft answer, one extra call checks it against the tool results. If something isn't backed up, it sends the problems back so the agent can fix them.
+- **Why does the critic get no tools?**
+  → Its job is to judge what the agent actually found. With tools it would fetch the missing facts itself, and a weak answer would wrongly pass.
+- **How many extra LLM calls do planning + reflection add?**
+  → Two: one for the planner and one for each critic check. Several tools in one step still come from ONE call.
+- **Why did the critic flag "330 m" even though it's true?**
+  → It checks whether a fact is *proven by the tools*, not whether it's true. No tool returned the height, so it wasn't proven.
+- **Why ask the critic for JSON?**
+  → So my code can read the verdict (`ok` true/false) and decide what to do next.
+
+## ❓ Questions I missed (1.6)
+- 🟡 **P1 (said 8 calls):** count only LLM calls; parallel tools = 1 call → 1 planner + 3 tool steps + 1 draft + 1 critic = **6**.
+- 🟡 **P2:** deeper reason: the critic is a judge of the agent's evidence; with tools it would fill the gaps itself.
+- ✅ **P3:** same model = same blind spots; also likes its own style; best fix = different evidence.
+
+## Status
+Files `r1_plan.py`, `r2_reflect.py` created by tutor (tested). Learner to run them + Break 1.
