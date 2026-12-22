@@ -271,15 +271,23 @@ OpenAI Agents SDK `@function_tool` / smolagents `@tool` build the JSON Schema fr
 - **Tool throws an exception?** → Catch at dispatch, return it as an error tool message; the model adapts.
 - **What is ACI?** → Designing tools (names, descriptions, outputs, errors) as a UI for the LLM.
 
-## 🃏 Flashcards (cover the answer, recall, check)
-- Done signal in native loop? → **no `tool_calls`**
-- What 3 hacks did native replace? → **parse_action, stop sequence, "Final Answer"**
-- Skip appending the assistant msg? → **400: tool must follow tool_calls**
-- 3 calls in one turn → send back? → **3 tool msgs, matched by `tool_call_id`**
-- `arguments` type? → **string → json.loads**
-- Labeled vs positional output? → **labeled (ACI)**
-- Narrow vs broad except? → **narrow where failure is known; broad around unpredictable tools**
-- Tools worked but answer false? → **model glued facts → verifier**
+## 🃏 Flashcards (cover the answer, try to say it, then check)
+- **How does my loop know the model is finished?**
+  → When the model's reply has **no tool requests** in it. No request = it's giving the final answer.
+- **What 3 old tricks did native tool calling replace?**
+  → Searching the text for "Action:", stopping the model at "Observation:", and looking for "Final Answer:". The API now does all three for us.
+- **What happens if I forget to save the model's reply (the one asking for tools) before sending tool results?**
+  → The API gives an error (400). A tool result is an *answer to a request*, so the request must be in the history first.
+- **The model asks for 3 tools at once. What do I send back?**
+  → 3 separate tool messages, one per request. Each one carries the request's **ticket number** (`tool_call_id`) so the model knows which result is which.
+- **The tool's arguments arrive as what?**
+  → As **text** that looks like JSON. Turn it into a Python dict with `json.loads` before using it.
+- **Should a tool return `[100, 0]` or `{"today": 100, "tomorrow": 0}`?**
+  → The second one, **with labels**. With bare lists the model can mix up which number is which. (This idea is called ACI: design tool results for the model to read easily.)
+- **Where do I catch only one error type, and where do I catch all errors?**
+  → Around `json.loads` I catch only "broken JSON", because that's the only thing that can go wrong there. Around the tool I catch **everything**, because a tool talks to the internet and anything can fail.
+- **Every tool worked, but the final answer was still wrong. How?**
+  → The model joined real facts into a false story (Zzyzx). Tools give true pieces, but the model can still connect them wrongly. That's why our swarm has a **verifier** that re-checks claims.
 
 ## ❓ Questions I missed (1.3)
 - 🟡 **P1 parallel wiki + coords?** → Only possible because the model *guessed* Paris; dependent calls must be sequential.
@@ -364,12 +372,17 @@ OpenAI Agents SDK `max_turns` (raises `MaxTurnsExceeded`) · LangGraph `recursio
 ## Weak spots
 - 🟡 When the graceful exit runs · 🟡 why the error counter resets
 
-## 🃏 Flashcards
-- Graceful exit runs when? → **stop_reason != "done"**
-- Why reset `errors_in_a_row`? → **count outages, not scattered mistakes**
-- Force a text answer? → **call without tools**
-- Loop key misses `48.853` vs `48.85`? → **normalize (round + sort_keys)**; backstops: error budget, MAX_STEPS
-- Who decides when to stop? → **model: when to stop; harness: when it must**
+## 🃏 Flashcards (cover the answer, try to say it, then check)
+- **When does the "best-effort answer" (graceful exit) run?**
+  → Only when the agent did **not** finish normally: it gave up or ran out of steps. A normal run already has its answer, so it's skipped.
+- **Why does the error counter go back to 0 after a success?**
+  → We only want to stop when a tool is **broken right now** (3 failures one after another). Small mistakes spread across a long run are normal and shouldn't stop a healthy agent.
+- **How do I force the model to answer in words instead of calling another tool?**
+  → Call it one more time **without sending the tools list**. With no tools available, it can only write an answer.
+- **The model calls the weather tool with 48.853 and then 48.85. Why doesn't my loop detector notice?**
+  → It compares the exact text, and "48.853" isn't "48.85". Fix: **round the numbers** before comparing. Since some repeats will still slip through, the error counter and step limit are the backup.
+- **Who decides when the agent stops?**
+  → The model decides when it *wants* to stop. My code decides when it *must* stop (limits). The code always wins.
 
 ## ❓ Questions I missed (1.4)
 - 🟡 **P1:** said the graceful exit runs on a normal run → no, only when not `done`.
