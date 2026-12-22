@@ -35,6 +35,7 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 | 1 | 1.2 ReAct | ✅ v1–v5 built · 📄 blank page copied (retry) | ✅ ReAct abstract + Fig. 1 | 🟡 31/60 (5.2) | 🟡 |
 | 1 | 1.3 Native tool-calling loop | ✅ W1–W4 built (real APIs) | – | 📖 solutions given (recall) | 📖 |
 | 1 | 1.4 Stop conditions | ✅ W5 built + break run | – | 🟡 P1 🟡 · P2 🟡 · P3 ✅ | 🟡 |
+| 1 | 1.5 Observations | 📖 lesson read · experiment not run | – | – | 📖 |
 
 ---
 
@@ -190,3 +191,11 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 - Built `w5_stop.py`. Break (forecastX + no error policy + insistent user): LOOP blocked at step 4 → `too_many_errors` → honest best-effort answer. Model obeyed the user; code stopped it.
 - P1 🟡 (thought the graceful exit runs on a normal run) · P2 🟡 (reset idea right, missed the false-stop reason) · P3 ✅ (proposed normalizing the key by rounding: good instinct).
 - Learner also asked for course size and a reusable master study prompt → `MASTER_STUDY_PROMPT.md` (2026-12-18).
+
+### Module 1 · Phase 1.5: Observations
+**Date:** 2026-12-20 → 2026-12-22
+
+- Lesson: why big tool outputs hurt (cost, context limit, noise, speed), `usage`, 6 shrinking techniques, raw vs truncate vs search experiment (`o1_observations.py`, tested by tutor).
+- Learner asked about API latency for another project → measured: output length dominates latency; caching, streaming, connection reuse checklist + a ready-made prompt.
+- Learner asked for plain-language flashcards → all Module 1 flashcards rewritten; standing rule.
+- Experiment **not run** by learner (moved on to 1.6) → 📖. Run it later.

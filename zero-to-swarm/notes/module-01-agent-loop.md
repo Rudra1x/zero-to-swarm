@@ -8,7 +8,7 @@
 | [1.2 ReAct](#phase-12-react) | 🟡 |
 | [1.3 Native tool-calling loop](#phase-13-native-tool-calling-loop) | 📖 |
 | [1.4 Stop conditions](#phase-14-stop-conditions) | 🟡 |
-| 1.5 Observations | ⏳ |
+| [1.5 Observations](#phase-15-observations-big-tool-outputs) | 📖 |
 | 1.6 Planning & reflection | ⏳ |
 | 1.7 Memory | ⏳ |
 
@@ -387,3 +387,58 @@ OpenAI Agents SDK `max_turns` (raises `MaxTurnsExceeded`) · LangGraph `recursio
 ## ❓ Questions I missed (1.4)
 - 🟡 **P1:** said the graceful exit runs on a normal run → no, only when not `done`.
 - 🟡 **P2:** reset reason = avoid a **false stop** from scattered errors (not "to know where the error is").
+
+---
+
+# Phase 1.5: Observations (big tool outputs)
+
+**TL;DR:** every tool result stays in `messages` and is **sent again on every call** → a huge result costs money on every later step, can overflow the context, and hides the answer in noise. Give the model the **smallest result that still contains the answer**.
+
+## Why big outputs hurt
+| Problem | In simple words |
+|---|---|
+| 💸 Cost | A 45,000-character page ≈ 11,000 tokens, paid again on every later call |
+| 🧱 Context limit | Too much text → the API refuses (400 error) |
+| 🔍 Noise | The answer gets lost in a wall of text ("Lost in the Middle", Liu et al. 2023) |
+| 🐢 Speed | More tokens → slower calls |
+
+## 📐 `usage` (your cost meter)
+`prompt_tokens` = what you sent · `completion_tokens` = what the model wrote. Rule of thumb: ~4 characters ≈ 1 token.
+
+## 6 ways to shrink a tool result
+| Technique | Example |
+|---|---|
+| Pick fields | `get_weather` returns 5 fields, not the whole response |
+| Cut + note | first 3,000 chars + "[truncated] call again with offset=3000" |
+| Pages | `read_page(topic, offset)` |
+| Search | return only paragraphs with the keywords |
+| Summarize | a 2nd LLM call shrinks it (costs a call, may drop details) |
+| Save + name | store the big file, return "saved as page.txt" (Module 2) |
+🔑 Always add a **"there's more"** note when you cut. Silent cutting makes the model think it saw everything.
+
+## Experiment results (my test runs; my own runs still to do)
+| Design | Steps | Total tokens | Correct? |
+|---|---|---|---|
+| raw (whole page) | 2 | 11,259 | ✅ |
+| truncate (3,000 chars/page) | 5 | 10,032 | ✅ (answer was early) |
+| search | 4 | **6,371** 🏆 | ✅ |
+- Small pages **weren't much cheaper** than one big dump: each page stays in history and is resent.
+- Answer at the **end** of the page: raw = 43,989 tokens; truncate would need 15 pages > MAX_STEPS 10 → can't reach it.
+
+## 🐝 In our swarm
+HTTP tester returns status + key headers + `body_preview` · code tester uses `grep`, not "read every file" · logs: last 100 lines + "[truncated]" · full outputs saved in `runs/<id>/`. Real life: Claude Code's Read tool has offset/limit, Grep returns only matching lines.
+
+## 🃏 Flashcards (cover the answer, try to say it, then check)
+- **Why is one huge tool result expensive even if it's used once?**
+  → Because it stays in the message history, and the whole history is sent again on every next call.
+- **What's the best size for a tool result?**
+  → The smallest result that still contains the answer.
+- **Why add "[truncated], call again with offset=…" when cutting text?**
+  → So the model knows there is more to read. Without it, the model thinks it already saw everything.
+- **Is reading a page in small pieces always cheaper?**
+  → No. Every piece stays in the history and gets resent, so many pieces can cost as much as one big dump.
+- **Where do I see how many tokens a call used?**
+  → In the `usage` part of the API response (`prompt_tokens` = what I sent).
+
+## Status
+📖 Lesson read; experiment file `o1_observations.py` ready but **not run yet** (learner moved on to 1.6).
