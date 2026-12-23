@@ -10,7 +10,7 @@
 | [1.4 Stop conditions](#phase-14-stop-conditions) | 🟡 |
 | [1.5 Observations](#phase-15-observations-big-tool-outputs) | 📖 |
 | [1.6 Planning & reflection](#phase-16-planning--reflection) | 🟡 |
-| [1.7 Memory](#phase-17-memory) | ⏳ |
+| [1.7 Memory](#phase-17-memory) | ✅📖 |
 
 ---
 
@@ -590,4 +590,4 @@ LangGraph: checkpointer (short-term threads) + store (long-term) · OpenAI Agent
   → When someone tricks the agent into saving a false or harmful "fact", which then affects every future conversation.
 
 ## Status
-Lesson given; files `m1_chat.py`, `m2_memory.py` created by tutor (tested). Learner to run + answer predictions.
+✅ Completed 2026-12-23 (marked by learner). Lesson read; files `m1_chat.py`, `m2_memory.py` created by tutor (tested). Predictions P1–P3 and breaks not done → 📖, re-tested in the Module 1 interview round.

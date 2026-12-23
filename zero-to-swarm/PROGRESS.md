@@ -37,6 +37,7 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 | 1 | 1.4 Stop conditions | ✅ W5 built + break run | – | 🟡 P1 🟡 · P2 🟡 · P3 ✅ | 🟡 |
 | 1 | 1.5 Observations | 📖 lesson read · experiment not run | – | – | 📖 |
 | 1 | 1.6 Planning & reflection | 📖 files created by tutor, not run yet | – | 🟡 P1 🟡 · P2 🟡 · P3 ✅ | 🟡 |
+| 1 | 1.7 Memory | ✅ completed · 📖 predictions/breaks not done | – | – | 📖 |
 
 ---
 
@@ -210,3 +211,13 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 - Tutor tests: planner → neat parallel pairs; "confident assistant" break → critic caught made-up height/steps; Zzyzx → careful draft, approved.
 - P1 🟡 (said 8 LLM calls; really 6, parallel tools = one call) · P2 🟡 (rule right, deeper reason: critic judges given evidence) · P3 ✅ (same model = same blind spots).
 - Files `r1_plan.py`, `r2_reflect.py` created by tutor on request; learner hasn't run them or the breaks yet.
+
+### Module 1 · Phase 1.7: Memory
+**Date:** 2026-12-23
+
+- Lesson: stateless API → short-term (messages + trim at user turns), scratchpad (plan), long-term (`memory.json` + `remember` tool + load into system prompt), memory risks (stale facts, privacy, memory poisoning).
+- Tutor tests: M1 "there" = Rome, new run forgot; M2 saved 3 facts, next run gave vegetarian + rain-aware advice (restaurants unverified → personal ≠ true).
+- Files `m1_chat.py`, `m2_memory.py` created by tutor; `memory.json` git-ignored.
+- Learner marked the phase completed without predictions/breaks → 📖.
+
+**Module 1 status:** all 7 phases done · checkpoint met (W4/W5) · ⏭️ interview + practical round pending (focus: 📖 1.3, 1.5, 1.7 and 🟡 topics).

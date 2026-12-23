@@ -374,7 +374,7 @@ Each module gets a revision file in `notes/` (e.g. `notes/module-01-agent-loop.m
 | Module | Lessons | Resource done | Interview | Practical | Checkpoint | Notes | Rating |
 |---|---|---|---|---|---|---|---|
 | 0 Orientation & Setup | ✅ | ✅ | 🟡 | 📖 | 📖 | ✅ | 🟡 |
-| 1 Agent Loop | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | – |
+| 1 Agent Loop | ✅ | ✅ | ⬜ | ⬜ | ✅ | ✅ | 🟡 |
 | 2 Harness Engineering | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | – |
 | 3 Multi-Agent Systems | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | – |
 | 4 Swarm AI | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | – |
@@ -389,3 +389,4 @@ Each module gets a revision file in `notes/` (e.g. `notes/module-01-agent-loop.m
 | 2026-12-08 | – | Course designed, repo created |
 | 2026-12-10 | 0 | Phase 0.1 lesson + reading done; quick check 🟡; interview round pending. Details: [PROGRESS.md](PROGRESS.md) |
 | 2026-12-11 | 0 | Phases 0.2 (uv) 🟡 and 0.3 (first calls, 📖 solutions) done. Module 0 complete 🟡 |
+| 2026-12-23 | 1 | All 7 phases done (1.1 🟡 · 1.2 🟡 · 1.3 📖 · 1.4 🟡 · 1.5 📖 · 1.6 🟡 · 1.7 📖). Checkpoint met by W4/W5 (3 tools, multi-step). Module 1 interview + practical round pending. Details: [PROGRESS.md](PROGRESS.md) |
