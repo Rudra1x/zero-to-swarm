@@ -8,3 +8,6 @@ runs/
 CLAUDE.md
 .claude/
 *.egg-info/
+
+# Agent memory files (personal facts, never commit)
+memory.json

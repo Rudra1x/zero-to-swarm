@@ -10,7 +10,7 @@
 | [1.4 Stop conditions](#phase-14-stop-conditions) | 🟡 |
 | [1.5 Observations](#phase-15-observations-big-tool-outputs) | 📖 |
 | [1.6 Planning & reflection](#phase-16-planning--reflection) | 🟡 |
-| 1.7 Memory | ⏳ |
+| [1.7 Memory](#phase-17-memory) | ⏳ |
 
 ---
 
@@ -511,3 +511,83 @@ Planner → `agents/orchestrator.py` writes the test plan (Module 3) · Critic �
 
 ## Status
 Files `r1_plan.py`, `r2_reflect.py` created by tutor (tested). Learner to run them + Break 1.
+
+---
+
+# Phase 1.7: Memory
+
+**TL;DR:** the API remembers **nothing** between calls (stateless). Everything the model "remembers" is what **you send it**. Three kinds: **short-term** (the messages list), **scratchpad** (notes during one task), **long-term** (saved to a file/DB, loaded next time).
+*Person analogy:* what you're thinking about right now · a sticky note for today's task · your diary.
+
+## The 3 kinds
+| Kind | Where it lives | Dies when | Our example |
+|---|---|---|---|
+| Short-term | `messages` list | program ends | "there" = Rome in the same chat |
+| Scratchpad | a note in the prompt / a notes tool | task ends | the 1.6 plan in the system prompt |
+| Long-term | file / database | never (until deleted) | `memory.json`: "User is vegetarian." |
+Long-term types: **facts/preferences** (semantic) · **past events** (episodic) · **how-tos** (procedural).
+
+## Short-term: keep it small
+- History grows every turn → cost + speed (1.5). Fix: **trim** (keep the last N turns) or **summarize** old turns.
+- 🔴 **Never cut between a tool request and its result** → 400 error. Cut only at a **user** message.
+```python
+def trim_history(messages):                       # keep system + last KEEP_TURNS user turns
+    user_positions = [i for i, m in enumerate(messages) if m["role"] == "user"]
+    if len(user_positions) <= KEEP_TURNS: return messages
+    return [messages[0]] + messages[user_positions[-KEEP_TURNS]:]
+```
+- Trimming forgets old facts completely; summarizing keeps them in short form (costs one call).
+
+## Long-term: save + load
+```
+remember(fact) tool → append to memory.json (skip duplicates)
+next run start     → load memory.json → add to system prompt "What you know about the user: …"
+```
+- Small memory → put it all in the prompt. Big memory → **search** for the relevant bits (keyword or vector DB, from Module 0).
+- Code shape: `run_agent(messages)` = inner loop (tools) · `while True: input()` = outer loop (one turn per user message).
+
+## Real runs
+- M1: "I'm in Rome" → "weather there tomorrow?" understood Rome; turn 2 reused the earlier weather result (no new tool call). New run: "I don't have any record…".
+- M2 session 1: agent called `remember` 3× (vegetarian, Delhi, hates rain). Session 2 (new run): loaded 3 memories → vegetarian restaurants + rain-aware plan.
+- ⚠️ The restaurant names came from the model's own knowledge, **not** a tool → unverified (1.6 lesson). Memory makes answers **personal**, not **true**.
+
+## ⚠️ Memory risks
+- Wrong or outdated facts stick forever ("lives in Delhi" after moving) → allow updates/forget.
+- Duplicates and clutter → dedupe, keep facts short.
+- **Privacy:** never store secrets; memory files contain personal data → git-ignored.
+- **Memory poisoning:** a web page/user tricks the agent into saving a false or harmful "fact" → it affects every future session (Module 6).
+
+## 🧰 Same thing in a framework
+LangGraph: checkpointer (short-term threads) + store (long-term) · OpenAI Agents SDK: Sessions · libraries: Mem0, Letta (MemGPT). Papers: MemGPT (Packer et al., 2023), Generative Agents memory stream (Park et al., 2023).
+
+## 🐝 In our swarm
+| Today | Testing-Agents |
+|---|---|
+| Short-term per agent | each tester's own `messages` (Module 3: context isolation) |
+| Scratchpad | shared findings board all testers can read (blackboard, Module 3) |
+| Long-term | past runs saved in `runs/` → regression testing, known false positives to skip (Module 5) |
+| Memory poisoning | red-team target: can a chatbot be tricked into remembering lies? (Module 6) |
+
+## Interview Q&A
+- **How does an agent "remember"?** → The API is stateless; we resend history (short-term) and load saved facts into the prompt (long-term).
+- **History too long?** → Trim at user-turn boundaries or summarize old turns; never split a tool call from its result.
+- **Long-term memory risks?** → Stale/wrong facts, privacy, memory poisoning.
+
+## 🃏 Flashcards (cover the answer, try to say it, then check)
+- **Does the model remember our last chat by itself?**
+  → No. The API forgets everything after each call. It only "remembers" what my code sends again.
+- **What is short-term memory in my agent?**
+  → The `messages` list. It lives only while the program runs and disappears when it stops.
+- **What is long-term memory?**
+  → Facts saved outside the program (like `memory.json`) and loaded into the system prompt next time.
+- **Where must I NOT cut the history when trimming?**
+  → Between a tool request and its result. The API needs every tool result right after its request, or it gives a 400 error.
+- **Trimming vs summarizing old messages?**
+  → Trimming throws old messages away completely. Summarizing keeps a short version of them but costs one extra call.
+- **Why is memory.json git-ignored?**
+  → It holds personal facts about the user. Personal data and secrets must never go into a public repo.
+- **What is memory poisoning?**
+  → When someone tricks the agent into saving a false or harmful "fact", which then affects every future conversation.
+
+## Status
+Lesson given; files `m1_chat.py`, `m2_memory.py` created by tutor (tested). Learner to run + answer predictions.
