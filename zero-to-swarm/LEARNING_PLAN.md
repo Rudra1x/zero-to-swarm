@@ -27,6 +27,8 @@ Become an AI engineer who can **design, build, evaluate and secure agentic syste
 
 **Lesson loop (every concept):** Why → What → How → Predict → Do → Break → Explain back
 
+**🤝 Learning contract (from 2026-12-24):** one idea per message · 2 gate questions after each idea (no answer → no next) · contrast pairs · interview template *What → Why → How → When not* · learner guesses first, runs every file + 1 break, tries before asking for solutions.
+
 **Teaching techniques:** Feynman technique · active recall · spaced repetition · scaffolding (help fades over time) · learning by doing
 
 **Visuals:** ASCII diagrams in chat by default · online sources for richer visuals · custom visuals only after asking first
