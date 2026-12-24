@@ -374,7 +374,7 @@ Each module gets a revision file in `notes/` (e.g. `notes/module-01-agent-loop.m
 | Module | Lessons | Resource done | Interview | Practical | Checkpoint | Notes | Rating |
 |---|---|---|---|---|---|---|---|
 | 0 Orientation & Setup | ✅ | ✅ | 🟡 | 📖 | 📖 | ✅ | 🟡 |
-| 1 Agent Loop | ✅ | ✅ | ⬜ | ⬜ | ✅ | ✅ | 🟡 |
+| 1 Agent Loop | ✅ | ✅ | 🔴 25/60 | ⬜ | ✅ | ✅ | 🟡 |
 | 2 Harness Engineering | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | – |
 | 3 Multi-Agent Systems | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | – |
 | 4 Swarm AI | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | – |

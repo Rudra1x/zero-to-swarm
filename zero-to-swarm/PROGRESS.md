@@ -70,6 +70,10 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 | Graceful exit only runs when stop_reason != "done" | 1.4 P1 | 🔁 revisit |
 | Why reset errors_in_a_row: avoid false stops from scattered errors | 1.4 P2 | 🔁 revisit |
 | Counting LLM calls: parallel tool calls in one step = ONE LLM call | 1.6 P1 | 🔁 revisit |
+| 🔴 Done signal = no tool_calls (not "observation provided", not MAX_STEPS) | M1 interview Q1 | 🔁 re-test |
+| 🔴 400 "tool must follow tool_calls" = the REQUEST (assistant msg) is missing, not the result | M1 interview Q2 | 🔁 re-test |
+| 🔴 Scratchpad (one task) vs long-term memory (between sessions, file/DB) | M1 interview Q5 | 🔁 re-test |
+| 🔴 finish_reason length = output cut off → broken tool-call JSON (3rd miss) | 0.3 → 1.2 → M1 interview Q6 | 🔁 re-test |
 | Critic (no tools, judges given evidence) vs verifier (tools, re-runs steps) | 1.6 P2 | 🔁 revisit |
 
 ---
@@ -221,3 +225,18 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 - Learner marked the phase completed without predictions/breaks → 📖.
 
 **Module 1 status:** all 7 phases done · checkpoint met (W4/W5) · ⏭️ interview + practical round pending (focus: 📖 1.3, 1.5, 1.7 and 🟡 topics).
+
+### Module 1 · Interview round
+**Date:** 2026-12-24 · **Score: 🔴 25/60 (4.2)**
+
+| Q | Type | Question | Score | Main gap |
+|---|---|---|---|---|
+| 1 | Concept | Agent vs workflow + done signal | 5/10 🟡 | Done ≠ "observation provided"; done = no tool_calls |
+| 2 | Debug | 400 "tool must follow tool_calls" | 3/10 🔴 | Reversed: the request is missing, not the result; parse_action is text ReAct |
+| 3 | Scenario | API down, loops to MAX_STEPS | 4/10 🔴 | Graceful exit ✅; missing loop detector + errors-in-a-row |
+| 4 | Trade-off | 50-page tool result | 5/10 🟡 | Paging + marker ✅; no "why", no search, no "when" |
+| 5 | Design | Memory between sessions + double-check | 4/10 🔴 | Scratchpad ≠ long-term memory; critic ✅; call count off |
+| 6 | Production | finish_reason length mid tool call | 4/10 🔴 | Missed: cut at max_tokens → broken JSON; check finish_reason |
+
+**Pattern:** knows the pieces' names, mixes up what each does; skips "why" and "when". Several 📖 phases (1.3, 1.5, 1.7) were not practised hands-on → shows here.
+**Next:** review notes + flashcards → re-test Q2/Q5/Q6 → practical round → Module 2.

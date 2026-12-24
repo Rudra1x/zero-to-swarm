@@ -591,3 +591,26 @@ LangGraph: checkpointer (short-term threads) + store (long-term) · OpenAI Agent
 
 ## Status
 ✅ Completed 2026-12-23 (marked by learner). Lesson read; files `m1_chat.py`, `m2_memory.py` created by tutor (tested). Predictions P1–P3 and breaks not done → 📖, re-tested in the Module 1 interview round.
+
+---
+
+# 🎤 Module 1 interview round (2026-12-24): 🔴 25/60
+
+## ❓ Questions I missed (plain answers to remember)
+- 🟡 **Q1 · How does my code know the agent is finished?** (5/10)
+  → When the model's reply has **no tool requests**. A tool result means it's still working. MAX_STEPS is a safety stop, not a normal finish.
+- 🔴 **Q2 · Error "role 'tool' must be a response to a preceding message with 'tool_calls'"?** (3/10)
+  → A tool result was sent, but the **request it answers is missing**. Causes: forgot to append the assistant message (with the tool requests), wrong `tool_call_id`, or trimming cut the assistant message but kept its results. *Coat check: a coat returned for a ticket nobody gave out.*
+- 🔴 **Q3 · Weather API down, agent retries until MAX_STEPS?** (4/10)
+  → Stop early: **loop detector** (same call >2 times → block), **errors-in-a-row** limit (3 → stop), **graceful exit** (one last call with tools off → honest partial answer) + record `stop_reason`. A fallback guess must be labelled as a guess.
+- 🟡 **Q4 · Tool returns a 50-page document?** (5/10)
+  → Problem: it's resent on every call (cost), can overflow the context, hides the answer, slows calls. Designs: **paging + "more" marker** (read in order) or **search** (looking for a specific fact). Paging can cost as much as the dump if the answer is late.
+- 🔴 **Q5 · Remember preferences between sessions + double-check answers?** (4/10)
+  → Between sessions = **long-term memory**, NOT a scratchpad (a scratchpad only lasts one task). Save with a `remember` tool to a file/DB, **load into the system prompt at start**. Double-check = **critic** (no tools) after each draft. Extra LLM calls: **~1 per answer** (the critic, +1 per revision). Loading memory is just reading a file: no LLM call.
+- 🔴 **Q6 · `finish_reason: "length"` while writing a tool call?** (4/10)
+  → The reply was **cut off** at `max_tokens` (or the context limit). The tool call's arguments are **broken JSON** → `json.loads` fails, or a cut answer looks complete. Fix: **check finish_reason before using the reply**, raise `max_tokens`, retry; if the context is full, trim/summarize history.
+
+## Pattern
+✅ I know the big ideas and the names of the pieces (critic, marker, graceful exit).
+🔴 I mix up **which piece does what** (scratchpad vs long-term memory, observation vs done signal) and skip the **"why"** and **"when each is better"** parts.
+➡️ Before Module 2: re-read these 6 + flashcards, then a 3-question re-test (Q2, Q5, Q6).
