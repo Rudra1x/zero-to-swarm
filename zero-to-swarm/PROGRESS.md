@@ -38,6 +38,7 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 | 1 | 1.5 Observations | 📖 lesson read · experiment not run | – | – | 📖 |
 | 1 | 1.6 Planning & reflection | 📖 files created by tutor, not run yet | – | 🟡 P1 🟡 · P2 🟡 · P3 ✅ | 🟡 |
 | 1 | 1.7 Memory | ✅ completed · 📖 predictions/breaks not done | – | – | 📖 |
+| 2 | 2.1 What & why | 🟡 gates: agent vs harness ✅, contain vs permit ✅, 401/backoff 🔴 → re-check ✅ | – | 🟡 template drill 6.5 | 🟡 |
 
 ---
 
@@ -77,6 +78,10 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 | 🟡 MAX_REVISIONS (critic) ≠ retry limit (errors in a row) | re-interview Q3 | 🔁 revisit |
 | 🟡 finish_reason length: main cause = max_tokens hit (not missing credits, which gives an HTTP error); fix = raise max_tokens + log/alert | 0.3 → 1.2 → M1 Q6 4 → re-interview 6 | 🔁 revisit |
 | Critic (no tools, judges given evidence) vs verifier (tools, re-runs steps) | 1.6 P2 | 🔁 revisit |
+| 🔴 Tool error (model fixes it) vs LLM-API error (code: retry 429/503, fail fast on 401) | 2.1 | 🔁 revisit |
+| 🔴 Backoff = give the busy server time to recover (not about agent steps) | 2.1 | 🔁 revisit |
+| 🟡 Memory (for the model) vs trace (for engineers) | 2.1 | 🔁 revisit |
+| 🟡 Template "How" part: name concrete mechanisms, keep it ~30 s | 2.1 drill | 🔁 revisit |
 | 🟡 Graceful exit with tools OFF: the model may still write a tool call as text (DSML junk). Fix = tell it "tools are off, answer now" + a code check for markers → retry once → fallback | M1 practical | 🔁 revisit |
 
 ---
@@ -272,3 +277,11 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 - Cleanups: unused `httpx`/`BASE_URL`; sturdier error check `"error" in json.loads(result)`.
 
 **Module 1 complete 🟡.** Next: Module 2, Harness Engineering.
+
+### Module 2 · Phase 2.1: What & why
+**Date:** 2026-12-28 · 🟡
+
+- Idea 1, agent vs harness: Q1 ✅ (driver/car + "weapon with no safety catch") · Q2 🟡 (wanted logs in long-term memory → memory vs trace contrast) · re-check ✅ (cost + latency; finished: noise, overflow, privacy).
+- Idea 2, 6 jobs L-R-C-P-R-T: contain vs permit ✅ (human clicks yes by mistake) · retry Q 🟡 (named the agent loop, not Recover) · re-check 🔴 (mixed 401 with tool errors; backoff reason wrong) → contrast tool error vs LLM-API error → re-check ✅ (model fixes tool error; 3 fails → stop + alert).
+- Template drill "Why a harness, isn't a good model enough?": 🟡 6.5 (How too vague, missed the core question, too long).
+
