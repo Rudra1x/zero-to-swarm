@@ -77,6 +77,7 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 | 🟡 MAX_REVISIONS (critic) ≠ retry limit (errors in a row) | re-interview Q3 | 🔁 revisit |
 | 🟡 finish_reason length: main cause = max_tokens hit (not missing credits, which gives an HTTP error); fix = raise max_tokens + log/alert | 0.3 → 1.2 → M1 Q6 4 → re-interview 6 | 🔁 revisit |
 | Critic (no tools, judges given evidence) vs verifier (tools, re-runs steps) | 1.6 P2 | 🔁 revisit |
+| 🟡 Graceful exit with tools OFF: the model may still write a tool call as text (DSML junk). Fix = tell it "tools are off, answer now" + a code check for markers → retry once → fallback | M1 practical | 🔁 revisit |
 
 ---
 
@@ -259,3 +260,15 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 | 4 | 20,000-line log tool | 5 | 9 ✅ | use log knowledge (tail + ERROR lines) |
 | 5 | Support bot: memory + no invented policy | 4 | 7 🟡 | prompt alone isn't enforcement → critic (+1 call) |
 | 6 | finish_reason length | 4 | 6 🟡 | main cause max_tokens missed; "no credits" is wrong |
+
+### Module 1 · Practical round
+**Date:** 2026-12-28 · **Score: ✅ 9.5/10 + ⭐ bonus**
+
+- Task: "Trip money helper", a native tool-calling agent written from a blank file (`practical_m1.py`): `find_city` (Open-Meteo geocoding) + `convert` (Frankfurter `.dev/v1`).
+- Full marks: tools + schemas, native loop (assistant msg before tool msgs), safe `run_tool` (3 error cases), trimmed outputs + `raise_for_status`, `finish_reason == "length"` check, bonus `errors_in_a_row`.
+- Breaks: unknown city "Zzyzxqq" → no crash ✅ · `MAX_STEPS = 1` → graceful exit + `stop_reason: max_steps` ✅.
+- −0.5: the graceful exit printed raw tool-call markup (`<｜｜DSML｜｜ calls> … exchange_rate`). With tools off and history mid-task, the model kept "calling" tools as text. Fix (tested): add a "Tools are now OFF, answer with what you have" user message before the final call.
+- Gate: Q1 🟡+ (autoregressive continuation; missed "the history says keep calling tools") · Q2 ✅ (code check for markers → retry once → fallback + log).
+- Cleanups: unused `httpx`/`BASE_URL`; sturdier error check `"error" in json.loads(result)`.
+
+**Module 1 complete 🟡.** Next: Module 2, Harness Engineering.

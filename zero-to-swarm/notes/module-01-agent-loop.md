@@ -641,3 +641,20 @@ Contrast cards + running the skipped files + the answer template (What → Why �
   → It reached the `max_tokens` limit.
 - **What does a good `read_log` tool return for a 20,000-line log?**
   → The last lines plus every line with words like ERROR or Traceback, with line numbers. The full log stays in a file.
+
+# 🧪 Module 1 practical (2026-12-28): ✅ 9.5/10 + ⭐
+
+Built a trip-money agent from a blank file (2 real APIs, safe dispatch, limits, graceful exit). Both breaks passed.
+
+## ❓ What I learned from the one bug
+- 🟡 **Why did the model write a fake tool call when tools were OFF?**
+  → It keeps continuing the pattern it sees. The history said "I'm mid-task and need another tool", so with no menu it typed the call as plain text (and made up a common tool name).
+- 🟡 **How do I make the final "tools off" answer safe?**
+  → First a prompt: add a user message saying "Tools are off, answer now with what you have." Then a code check: if the text contains tool-call markers, retry once, then show a safe fallback and log it. The prompt asks; the code guarantees.
+
+## 🃏 Flashcards
+- **Does removing `tools` from the request stop the model from trying to call tools?**
+  → No. It removes the menu, not the habit. You must also tell it to stop and answer.
+- **Why retry instead of just deleting the junk text?**
+  → Deleting can leave half a sentence. A retry gets a full, clean answer.
+
