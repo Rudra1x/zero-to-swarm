@@ -614,3 +614,30 @@ LangGraph: checkpointer (short-term threads) + store (long-term) · OpenAI Agent
 ✅ I know the big ideas and the names of the pieces (critic, marker, graceful exit).
 🔴 I mix up **which piece does what** (scratchpad vs long-term memory, observation vs done signal) and skip the **"why"** and **"when each is better"** parts.
 ➡️ Before Module 2: re-read these 6 + flashcards, then a 3-question re-test (Q2, Q5, Q6).
+
+---
+
+# 🎤 Module 1 re-interview (2026-12-28): 🟡 42/60, up from 25 📈
+
+## What changed
+Contrast cards + running the skipped files + the answer template (What → Why → How → When not). Biggest jumps: Q3 4 → 8, Q4 5 → 9.
+
+## ❓ Still to polish (plain answers)
+- 🟡 **History trimming gives a 400. Why, and what's the fix?**
+  → Trimming cut off a tool request but kept its result. The API checks the message structure first, so a marker can't help. Fix: only cut right before a **user** message, so each request stays with its results.
+- 🟡 **How do I *enforce* "never invent a policy"?**
+  → A prompt is only a request. Give the real policy text as evidence (a search tool or the prompt), then let a **critic** check every policy claim against it. That costs **one extra call** per answer.
+- 🟡 **What usually causes `finish_reason: "length"`?**
+  → Mostly the reply hit **`max_tokens`**; sometimes the context window is full. (No credits gives an HTTP error, not "length".) Fix: raise `max_tokens`, check `finish_reason` before using a reply, retry or continue, and **log it** so it never fails silently.
+- 🟡 **MAX_REVISIONS vs a retry limit?**
+  → MAX_REVISIONS limits how often the **critic** can send an answer back. A dead API is handled by **errors in a row** and the **loop detector**.
+
+## 🃏 New flashcards (cover the answer, try to say it, then check)
+- **Where is it always safe to cut the chat history?**
+  → Right before a user message, because a new turn starts there and no tool request gets separated from its result.
+- **Is a "don't hallucinate" prompt enough to stop invented facts?**
+  → No. A prompt is only a request. Real enforcement is evidence from tools plus a critic that checks the answer.
+- **What's the most common reason a reply gets cut off?**
+  → It reached the `max_tokens` limit.
+- **What does a good `read_log` tool return for a 20,000-line log?**
+  → The last lines plus every line with words like ERROR or Traceback, with line numbers. The full log stays in a file.

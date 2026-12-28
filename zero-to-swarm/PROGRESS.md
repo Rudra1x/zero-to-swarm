@@ -70,10 +70,12 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 | Graceful exit only runs when stop_reason != "done" | 1.4 P1 | 🔁 revisit |
 | Why reset errors_in_a_row: avoid false stops from scattered errors | 1.4 P2 | 🔁 revisit |
 | Counting LLM calls: parallel tool calls in one step = ONE LLM call | 1.6 P1 | 🔁 revisit |
-| 🔴 Done signal = no tool_calls (not "observation provided", not MAX_STEPS) | M1 interview Q1 | 🔁 re-test |
-| 🔴 400 "tool must follow tool_calls" = the REQUEST (assistant msg) is missing, not the result | M1 interview Q2 | 🔁 re-test |
-| 🔴 Scratchpad (one task) vs long-term memory (between sessions, file/DB) | M1 interview Q5 | 🔁 re-test |
-| 🔴 finish_reason length = output cut off → broken tool-call JSON (3rd miss) | 0.3 → 1.2 → M1 interview Q6 | 🔁 re-test |
+| ✅ Done signal = no tool_calls; finished vs stopped | M1 Q1 5 → re-interview 8 | ✅ fixed |
+| 🟡 400 "tool must follow tool_calls": trimming must cut only before a user message (markers can't fix structure) | M1 Q2 3 → re-interview 4 → re-check ✅ | 🔁 revisit once |
+| ✅ Scratchpad vs long-term memory; code (not model) loads memory | M1 Q5 4 → re-interview 7 | ✅ mostly fixed |
+| 🟡 "Prompt = request, code = guarantee": enforce rules with evidence tools + critic, count the critic call | re-interview Q5 | 🔁 revisit |
+| 🟡 MAX_REVISIONS (critic) ≠ retry limit (errors in a row) | re-interview Q3 | 🔁 revisit |
+| 🟡 finish_reason length: main cause = max_tokens hit (not missing credits, which gives an HTTP error); fix = raise max_tokens + log/alert | 0.3 → 1.2 → M1 Q6 4 → re-interview 6 | 🔁 revisit |
 | Critic (no tools, judges given evidence) vs verifier (tools, re-runs steps) | 1.6 P2 | 🔁 revisit |
 
 ---
@@ -240,3 +242,20 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 
 **Pattern:** knows the pieces' names, mixes up what each does; skips "why" and "when". Several 📖 phases (1.3, 1.5, 1.7) were not practised hands-on → shows here.
 **Next:** review notes + flashcards → re-test Q2/Q5/Q6 → practical round → Module 2.
+
+### Module 1 · Repair + re-interview
+**Date:** 2026-12-24 → 2026-12-28
+
+- New learning contract applied: 4 contrast cards (done vs working ✅, request vs result ✅, scratchpad vs long-term ✅, length = cut off ✅), code-level "how text triggers a function" demo (`demo_trigger.py`, typed + run, all gates ✅), side question on LLM-made tools (code-as-action, tool making + sandbox).
+- Hands-on for skipped phases: `m2_memory.py` 2 runs (predictions matched) · `r2_reflect.py` Break 1 (critic caught unsupported height/steps + a reasoning contradiction).
+- Template drill (What → Why → How → When not): 🟡 6.5/10, all 4 parts used.
+
+**Re-interview: 🟡 42/60 (7.0)**, up from 🔴 25/60 (4.2)
+| Q | Topic | Before | Now | Main gap left |
+|---|---|---|---|---|
+| 1 | Done signal, finished vs stopped | 5 | 8 ✅ | add stop_reason + best-effort answer |
+| 2 | 400 after trimming | 3 | 4 🔴 → re-check ✅ | proposed a marker; fix = cut before a user message |
+| 3 | Dead API, retries | 4 | 8 ✅ | mixed MAX_REVISIONS with retry limit |
+| 4 | 20,000-line log tool | 5 | 9 ✅ | use log knowledge (tail + ERROR lines) |
+| 5 | Support bot: memory + no invented policy | 4 | 7 🟡 | prompt alone isn't enforcement → critic (+1 call) |
+| 6 | finish_reason length | 4 | 6 🟡 | main cause max_tokens missed; "no credits" is wrong |
