@@ -45,9 +45,16 @@ ASCII diagram of the structure / algorithm (+ credited image link if a resource 
 - When to spot it (signal words in the problem).
 - Skeleton comments of the code template.
 
+## ⚔️ Spotting it in an unseen problem
+- Clues in the wording / constraints that point here (→ also added to `pattern-signals.md`).
+- Look-alike patterns and the one difference that decides between them.
+
 ## Problems solved
-| Problem | Pattern | Result | Key insight (one line) |
-|---|---|---|---|
+| Problem | Pattern | Result | Clue I should have spotted | Key insight (one line) |
+|---|---|---|---|---|
+
+## 🔀 Variations
+- "What if…" changes to a solved problem and how the solution changes.
 
 ## 🧊 In CalibCache
 - Which brick uses it, which file, and a real-world example.

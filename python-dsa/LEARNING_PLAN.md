@@ -34,9 +34,47 @@ Pass big-tech coding rounds (LeetCode medium/hard level) and ML-coding rounds, a
 
 **Code method:** 🦴 skeleton comments first → 🧰 2-min Python toolkit drill → 🪜 4–6 small versions, one idea each → 🔍 predict + trace tables → 📄 blank-page challenge per phase.
 
-**Problem-solving method (every LeetCode problem):** 🗣️ restate + examples → 🐢 brute force + its Big-O → 💡 pattern name → ✍️ code → 🧪 test edge cases by hand → ⏱️ final Big-O (time + space).
-
 **Visuals:** ASCII diagrams in chat · [VisuAlgo](https://visualgo.net/en) and [Python Tutor](https://pythontutor.com/) for animations and step-by-step tracing.
+
+---
+
+## ⚔️ Warrior training: solving problems you've never seen
+
+> Memorizing 500 solutions loses to one unseen question. The real skill is **taking an unknown problem apart and solving it from start to end**, out loud, under time pressure. Every module trains this, not only the topic.
+
+### The 7-step battle drill (every problem, every time)
+```
+ 1. RESTATE      say it in your own words: input? output? what counts as "valid"?
+ 2. EXAMPLES     make 2 small examples + edge cases; solve them BY HAND
+ 3. CONSTRAINTS  read n → target Big-O   (n ≤ 20 → 2ⁿ · n ≤ 500 → n³ · n ≤ 10⁴ → n² · n ≤ 10⁶ → n log n or n)
+ 4. BRUTE FORCE  the dumbest correct idea + its Big-O (say it, even if too slow)
+ 5. BOTTLENECK   what work is repeated or wasted? → which pattern removes it?
+ 6. PLAN → CODE  plan as comments (skeleton) → then code, one comment at a time
+ 7. VERIFY       dry-run an example line by line · edge cases · final time/space · follow-ups
+```
+
+### 🧭 When you're stuck (the stuck protocol)
+| Try | Question to ask yourself |
+|---|---|
+| Shrink it | Can I solve it for n = 1, 2, 3? What changes when I add one more item? |
+| Do it by hand | How would I do this on paper? Which steps am I repeating? |
+| Simplify it | What if the input were sorted? Only positive? 1-D instead of 2-D? |
+| Walk the toolbox | Would a hash map, two pointers, a stack, a heap, binary search, BFS/DFS, union-find or DP make it easier? Go through the list. |
+| Flip it | Work backwards from the answer? Count the complement? Binary-search the answer? |
+| Name the shape | Is it secretly a graph? An interval problem? A "choose or skip" (DP) problem? |
+| Talk | Ask the interviewer a clarifying question; say your partial idea out loud |
+
+### How the course trains it
+- **Pattern signal sheet:** you build your own table of *clue in the problem → pattern* (e.g. "contiguous subarray" → sliding window/prefix sum; "top k" → heap; "all combinations" → backtracking; "min steps" → BFS; "count ways / best value with choices" → DP). Grows every phase.
+- **🥶 Cold problem every phase:** one problem where the pattern is NOT told; you name it and justify it before coding.
+- **🔀 Variation drills:** after solving a problem, change one thing (input sorted? data streaming? k answers instead of 1? memory limited? numbers negative?) and adapt your solution.
+- **🔍 Post-mortem after every problem:** "What clue should have told me the pattern?" goes into the signal sheet.
+- **Mixed sets (interleaving)** from Module 3 on: problems from old and new topics shuffled, so you practise *choosing* the pattern, not just applying the one the chapter is about.
+- **⚔️ War games:** a weekly timed round of never-seen problems from all topics so far, out loud, scored on **process** (rubric below), not only the final answer.
+- **Hint ladder:** when stuck, hints come in steps (stuck protocol question → pattern family → key insight → skeleton), never the full solution first.
+
+### War-game rubric (/10 per problem, how real interviewers score)
+Understanding & questions 2 · Approach + trade-offs (brute → better) 2 · Correct, clean code 3 · Testing & edge cases 1.5 · Big-O + communication 1.5
 
 ---
 
@@ -48,6 +86,9 @@ Pass big-tech coding rounds (LeetCode medium/hard level) and ML-coding rounds, a
 | Predict / trace | During lessons | "What does this print?" + trace tables |
 | Build from scratch | Each phase | Write the data structure yourself, test against Python's built-in (the *oracle*) |
 | Problem set | Each phase | 3–8 LeetCode problems by pattern (easy → medium → hard) |
+| 🥶 Cold problem | Each phase | Pattern not told: name it, justify it, solve it |
+| 🔀 Variation drill | Each phase | Change one constraint of a solved problem, adapt the solution |
+| ⚔️ War game | Weekly (from Module 3) | Never-seen mixed problems, timed, out loud, process rubric |
 | Timed round | End of each DSA module | 2 problems, 45 min, talk out loud (like a real interview) |
 | Interview round | End of each module | Concept · trade-off · complexity · debug · design |
 | Practical round | End of each module | The capstone brick, reviewed from disk |
@@ -95,7 +136,7 @@ Capstone spec and research: [CAPSTONE.md](CAPSTONE.md).
 - 0.1 How big-tech coding interviews work (rounds, what's scored, what DS/AI/ML roles add)
 - 0.2 Setup: uv, `python-dsa/` layout, running files and pytest, LeetCode account, debugger basics
 - 0.3 Big-O: counting steps, best/worst/average, space, amortized (intro)
-- 0.4 The problem-solving method + first 2 easy problems
+- 0.4 ⚔️ The 7-step battle drill + stuck protocol + first 2 easy problems + start your pattern signal sheet
 
 **Resources:** [Tech Interview Handbook](https://www.techinterviewhandbook.org/) · [Big-O cheat sheet](https://www.bigocheatsheet.com/) · [uv docs](https://docs.astral.sh/uv/)
 **Checkpoint:** solve 2 easy problems from scratch, say the Big-O of each out loud.
@@ -258,7 +299,7 @@ See [CAPSTONE.md](CAPSTONE.md) for the full spec, must-haves and things to avoid
 ## Module 14 — 🎤 Mock interview loop
 
 **🎯 Aim:** perform under real interview conditions.
-**Phases:** 14.1 Timed coding rounds (mediums + hards, talking out loud) · 14.2 ML coding round · 14.3 "Walk me through your project" (CalibCache deep-dive + system-design follow-ups) · 14.4 Behavioural basics (STAR)
+**Phases:** 14.1 Timed coding rounds on never-seen problems (mediums + hards, talking out loud, war-game rubric) · 14.2 ML coding round · 14.3 "Walk me through your project" (CalibCache deep-dive + system-design follow-ups) · 14.4 Behavioural basics (STAR)
 **Resources:** [Grind 75](https://www.techinterviewhandbook.org/grind75) · [LeetCode Top Interview 150](https://leetcode.com/studyplan/top-interview-150/)
 
 ---

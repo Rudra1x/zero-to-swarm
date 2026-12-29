@@ -37,9 +37,19 @@ Every phase ends with a **quick check** + a **🎤 template drill**; every modul
 
 ## 🧩 Problem log (re-solve 🟡/🔴/📖 after 3 days, then 1 week)
 
-| Date | Problem | Pattern | Difficulty | Result | Time | Re-solve on |
-|---|---|---|---|---|---|---|
-| – | – | – | – | – | – | – |
+| Date | Problem | Pattern | Cold? | Difficulty | Result | Time | Hints used | Clue I missed | Re-solve on |
+|---|---|---|---|---|---|---|---|---|---|
+| – | – | – | – | – | – | – | – | – | – |
+
+---
+
+## ⚔️ War games (weekly, never-seen problems, process rubric /10)
+
+| Date | Problems | Understand /2 | Approach /2 | Code /3 | Test /1.5 | Big-O + talk /1.5 | Total | Lesson |
+|---|---|---|---|---|---|---|---|---|
+| – | – | – | – | – | – | – | – | – |
+
+**Cold-problem record:** pattern named correctly 0 / 0
 
 ---
 
