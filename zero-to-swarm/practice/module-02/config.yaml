@@ -1,0 +1,5 @@
+# config.yaml   (comments start with #)
+model: deepseek-chat          # key: value  → text
+max_steps: 6               # → int (YAML guesses the type)
+temperature: 0.2              # → float
+question: "I'm visiting Tokyo and Bangkok with 1000 USD each. Which country is each in, and how much local money do I get?"

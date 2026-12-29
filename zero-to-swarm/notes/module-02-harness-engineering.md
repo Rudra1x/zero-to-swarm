@@ -89,3 +89,77 @@ The **run lifecycle** (2.2: run ID, run folder, config) is where all six live.
   → The model. It sees the error as a tool result and can try another city.
 - **What does the harness do when all retries fail?**
   → It saves what it has, sets a clear stop reason, tells the user to try later and alerts an engineer. It can't ask the LLM, because the LLM is the thing that's down.
+
+---
+
+# Phase 2.2: Run lifecycle (2026-12-29) 🟡
+
+## TL;DR
+- Every run gets an **ID** (time + random) and a **folder** `runs/<id>/`.
+- 3 stages: **SETUP** (validate config → make folder → save config) → **EXECUTE** (agent loop) → **TEARDOWN** (write `result.json`, always, even on a crash).
+- Settings live in `config.yaml` (committed). Secrets live in `.env` (never committed, never copied into runs).
+
+## Picture
+```
+load_config ─► start_run ─► try: agent ─► finally: finish_run
+ (validate)    (ID+folder)   (work)        (result.json, always)
+
+runs/
+└── 20261229-143205-a1b2/      ← time (sortable) + 4 random hex chars (no clashes)
+    ├── config.json            ← settings used: makes the run reproducible
+    ├── trace.jsonl            ← every step (built in 2.4)
+    └── result.json            ← summary: answer, stop_reason, error, times
+```
+🍳 Kitchen ticket: each order gets a number and a tray, and the ticket is closed even if the dish burnt.
+
+## Key rules
+- **Time + random ID:** time keeps folders sorted; random stops two runs in the same second from clashing.
+- **`mkdir(exist_ok=False)`:** a clash crashes loudly instead of silently mixing two runs in one folder. Loud failure beats silent corruption.
+- **Assume failure, prove success:** set `stop_reason = "crashed"` before `try`; set `"done"` only on the last line of `try`. This also covers Ctrl+C, which `except Exception` doesn't catch but `finally` does.
+- **`except` notes, `finally` saves:** `except` runs only on an error, `finally` always.
+- **Bare `raise`:** re-throws the same error. Swallowing it still writes the file, but the exit code becomes 0, so CI and the runner think it worked.
+- **`except` is the reaction, not the source:** to test a crash, put the error inside the `try` (in the agent), not in `except`.
+- **Validate first, then create:** `load_config` before `start_run`, so a bad config leaves no empty folder.
+- **`yaml.safe_load`, never `yaml.load`:** plain `load` can build arbitrary Python objects (a security hole).
+- **YAML guesses types:** `6` is an int, `"6"` is text.
+- **result.json vs trace.jsonl:** summary vs full story.
+- **Code check vs agent check:** if a simple `if` can decide it (stop_reason), use code. Use an LLM only for judgment (is this finding real?).
+
+## 🐝 In our swarm
+- `harness/runner.py` makes `runs/<id>/` with a subfolder per agent (`runs/<id>/api_tester/`), and `report.md` at the top.
+- The runner reads each agent's `result.json` (code, not LLM) to mark it ok/failed. The verifier agent judges the findings themselves.
+- Target spec + settings come from YAML (`examples/targets/*.yaml`).
+
+## Industry practice
+- ML/agent tools do this as "experiments/runs": MLflow, Weights & Biases, LangSmith runs. All store the config + outputs per run ID.
+- Retention policies (delete after N days) and redaction of user data in stored runs.
+
+## Mistakes I made
+- Predicted 1 folder for 2 runs (each run = a new folder).
+- Ran the break only once (`exist_ok=False` fires on the 2nd run).
+- Typo `results.json` vs `result.json`: the program printed a file that didn't exist. Store the name once in a constant.
+- Put the test `raise` in `except` instead of in the agent.
+- Predicted YAML `6` is a str (it's an int).
+- Added `pyaml` instead of `pyyaml` (worked only by luck through a sub-dependency; typosquatting risk).
+
+## 🎤 Interview Q&A
+- **Why should every agent run have its own ID and folder?**
+  → **What:** a unique ID (time + random) and a folder with config, trace and result. **Why:** without it a crashed run leaves no record, odd results can't be reproduced, and parallel agents overwrite each other. **How:** validate config, `mkdir(exist_ok=False)`, run in `try`, write `result.json` in `finally` with a "crashed" default. **Trade-off:** folders pile up and may hold user data, so add retention and redaction; overkill for a one-off script.
+
+## ❓ Questions I missed (plain answers)
+- 🟡 **Why set `stop_reason = "crashed"` before `try`?**
+  → So any way of not finishing (an error, Ctrl+C, a kill) is recorded as crashed. "done" is only written when the work truly finishes.
+- 🔴 **What do we lose if `except` swallows the error (no `raise`)?**
+  → The file is still saved, but the program reports success (exit code 0), so CI, scripts and the swarm runner think it worked.
+- 🟡 **Template drill (6/10): what goes where?**
+  → result.json holds the short summary. The step-by-step observations go in trace.jsonl. Always add a trade-off: old runs pile up, so delete them after a while.
+
+## 🃏 Flashcards (cover the answer, try to say it, then check)
+- **Why is the run ID time plus random letters?**
+  → The time keeps runs in order, and the random part stops two runs started in the same second from getting the same name.
+- **What does `finally` do?**
+  → It runs no matter what, whether the code worked, crashed, or the user pressed Ctrl+C. That's why we save result.json there.
+- **What goes in config.yaml and what goes in .env?**
+  → config.yaml holds normal settings like the model and max steps, and it's committed to git. `.env` holds secret keys and is never committed or copied into run folders.
+- **Why check the config before creating the run folder?**
+  → So a broken config stops the program early without leaving an empty, useless run folder behind.

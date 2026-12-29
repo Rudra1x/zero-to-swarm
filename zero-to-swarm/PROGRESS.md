@@ -39,6 +39,7 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 | 1 | 1.6 Planning & reflection | 📖 files created by tutor, not run yet | – | 🟡 P1 🟡 · P2 🟡 · P3 ✅ | 🟡 |
 | 1 | 1.7 Memory | ✅ completed · 📖 predictions/breaks not done | – | – | 📖 |
 | 2 | 2.1 What & why | 🟡 gates: agent vs harness ✅, contain vs permit ✅, 401/backoff 🔴 → re-check ✅ | – | 🟡 template drill 6.5 | 🟡 |
+| 2 | 2.2 Run lifecycle | ✅ h1_run_setup built (ID, folder, finally, YAML) · all breaks run | – | 🟡 template drill 4 → 6 | 🟡 |
 
 ---
 
@@ -82,6 +83,8 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 | 🔴 Backoff = give the busy server time to recover (not about agent steps) | 2.1 | 🔁 revisit |
 | 🟡 Memory (for the model) vs trace (for engineers) | 2.1 | 🔁 revisit |
 | 🟡 Template "How" part: name concrete mechanisms, keep it ~30 s | 2.1 drill | 🔁 revisit |
+| 🔴 Swallowed error (no `raise`) = file saved but exit code 0, so CI/runner think it worked | 2.2 | 🔁 revisit |
+| 🟡 Template: always add the trade-off line (2.1 and 2.2 both missed or cut it) | 2.2 drill | 🔁 revisit |
 | 🟡 Graceful exit with tools OFF: the model may still write a tool call as text (DSML junk). Fix = tell it "tools are off, answer now" + a code check for markers → retry once → fallback | M1 practical | 🔁 revisit |
 
 ---
@@ -284,4 +287,14 @@ Every phase ends with an **Interview Round**: questions styled like real AI-engi
 - Idea 1, agent vs harness: Q1 ✅ (driver/car + "weapon with no safety catch") · Q2 🟡 (wanted logs in long-term memory → memory vs trace contrast) · re-check ✅ (cost + latency; finished: noise, overflow, privacy).
 - Idea 2, 6 jobs L-R-C-P-R-T: contain vs permit ✅ (human clicks yes by mistake) · retry Q 🟡 (named the agent loop, not Recover) · re-check 🔴 (mixed 401 with tool errors; backoff reason wrong) → contrast tool error vs LLM-API error → re-check ✅ (model fixes tool error; 3 fails → stop + alert).
 - Template drill "Why a harness, isn't a good model enough?": 🟡 6.5 (How too vague, missed the core question, too long).
+
+### Module 2 · Phase 2.2: Run lifecycle
+**Date:** 2026-12-29 · 🟡
+
+- Built `practice/module-02/h1_run_setup.py` + `config.yaml`: run ID (time + random), `runs/<id>/`, `config.json`, `result.json` in `finally`, YAML config with fail-fast validation.
+- Idea 1 gate ✅✅ (random part prevents clashes; config = reproducible). Prediction 1 🔴 (said 1 folder for 2 runs).
+- Idea 2 break `exist_ok=False` ✅ after a nudge (first run alone doesn't fail). Gate ✅✅ (config overwritten; read the traceback bottom-up).
+- Idea 3 teardown: filename typo (results/result) caught; `raise` put in `except` instead of the agent → fixed; crash run saved `stop_reason: crashed` ✅. Gate Q1 🟡 Q2 🔴 → re-check ✅✅. Learner idea: read result.json for ground truth → code check vs agent check.
+- Idea 4 config: predicted `str` for `max_steps` 🔴 (int); break ✅ (no empty folder); `pyaml` typo → fixed to `pyyaml`. Gate ✅✅.
+- Template drill: 🟡 4 → 6 (How added; trade-off missing; mixed result.json with trace).
 
