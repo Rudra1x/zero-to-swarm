@@ -32,6 +32,7 @@ Every phase ends with a **quick check** + a **🎤 template drill**; every modul
 | Module | Phase | Quick check | Problems | Interview / drill | Rating |
 |---|---|---|---|---|---|
 | 0 | 0.1 How interviews work | 🟡 gates: 4 signals ✅ · no-hire reasons 🟡 → ✅ · clock ✅ (out-loud 📖 postponed) · topics ✅ / CalibCache why 🟡 | – | 🟡 template drill 4.5 (W 2 · Y 1.5 · H 1 · T 0) | 🟡 |
+| 0 | 0.2 Setup (uv, assert, pytest, tracebacks) | ✅ uv guess ✅ · predictions ✅ · breaks run (i, assert, pytest ×2, off-by-one) · bonus ✅ | – | ✅ template drill 7.5 (W 2 · Y 1.5 · H 2.5 · T 1.5) | ✅ |
 
 ---
 
@@ -67,9 +68,9 @@ Every phase ends with a **quick check** + a **🎤 template drill**; every modul
 
 | Pattern | Seen in | Fix |
 |---|---|---|
-| Skips the 🤔 guess | 0.1 ideas 1–3 (3×) | guess is mandatory first line from 0.2 |
+| Skips the 🤔 guess | 0.1 ideas 1–3 (3×), 0.2 idea 2 (1×) | guess asked alone before the lesson → answered every time since 0.2 idea 3 ✅ |
 | Gives the what, stops before the why | 0.1 idea 3 Q2 | end answers with "because…" |
-| Trade-off missing (also in Zero to Swarm) | 0.1 drill | template card: always say "when not" |
+| Trade-off missing (also in Zero to Swarm) | 0.1 drill | 0.2 drill: trade-off given for the first time ✅ (1.5/2), keep it up |
 
 ---
 
@@ -85,3 +86,10 @@ Every phase ends with a **quick check** + a **🎤 template drill**; every modul
 - Gates: 4 signals ✅; no-hire reasons 🟡 (said "didn't explain"; meant "didn't test") → re-check ✅ (memorized vs solved). Clock ✅; out-loud rewrite postponed 📖. Topics ✅; CalibCache why 🟡.
 - 🎤 Template drill "why brute force first?": 4.5/10 🟡. What ✅, why half, how half, trade-off missing.
 - Guess skipped 3×. Next: Phase 0.2 setup (uv, `has_duplicate.py`, first pytest).
+
+### 2026-12-30 · Module 0 · Phase 0.2: Setup
+- Built `practice/module-00/has_duplicate.py` (v1 nested loops + asserts) and `test_has_duplicate.py` (5 pytest tests, all pass).
+- Gates: uv guess ✅ · predictions ✅ · `range(i, …)` break explained ✅ · assert rule clarified (actual vs expected, not "list has duplicates") · pytest showed 2 failures ✅ · traceback what/where ✅ · bonus (early return hides bug) ✅.
+- Tutor mistake: marked down a prediction for not knowing pytest's exact summary text (never shown). Learner called it out; rule changed: predictions only on what can be reasoned out.
+- 🎤 Template drill "tests vs prints": 7.5/10 ✅, trade-off included for the first time.
+- To do: LeetCode account + open problem 217. Next: Phase 0.3 Big-O (Thu 31 Dec).

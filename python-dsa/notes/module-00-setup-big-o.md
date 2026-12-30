@@ -87,3 +87,85 @@
 ## Weak spots
 - 🟡 Giving the **why** and the **trade-off**, not just the what.
 - 📖 Thinking out loud ("I'll use a ___ so that ___, which costs ___"): re-test in 0.4.
+
+---
+
+# Phase 0.2: Setup: run, assert, pytest, tracebacks (2026-12-30) ✅
+
+## TL;DR
+- Run project code with **`uv run`**: always this project's Python 3.12 + its packages.
+- A **test** = expected answer (worked out by hand) vs actual answer (from the code). `assert` checks one; **pytest** runs many, independently, and reports every failure.
+- Read a **traceback bottom-up**: last line = *what* broke, the `File … line` above it = *where*.
+
+## Picture
+```
+ has_duplicate.py                         test_has_duplicate.py
+ ┌──────────────────────────────┐         ┌──────────────────────────────────────────┐
+ │ def has_duplicate(nums): ... │◄─import─│ from has_duplicate import has_duplicate  │
+ │                              │         │ def test_empty_list():                   │
+ │ if __name__ == "__main__":   │         │     assert has_duplicate([]) == False    │
+ │     (runs only when run      │         │       actual (code) ──┘        └ expected │
+ │      directly, not imported) │         └──────────────────────────────────────────┘
+ └──────────────────────────────┘          uv run pytest <folder> -v → "5 passed"
+```
+
+## Key concepts
+- **`uv run python file.py`** uses `.venv` (Python from `.python-version`, packages from `uv.lock`). A plain `python` may be another Python → `ModuleNotFoundError`. An activated venv also works, but `uv run` needs no activation and syncs packages.
+- **`range(start, stop)`**: stop is NOT included. `range(i + 1, n)` = only items *after* i (skips comparing an item with itself and repeated pairs).
+- **`if __name__ == "__main__":`** code under it runs only when the file is run directly, not when imported (so tests can import the function without running your checks).
+- **`assert <condition>, "message"`**: silent if the condition is True; otherwise `AssertionError` + message, and the program **stops**. Any condition works (`2 > 1`, a non-empty list), not only `==`.
+- **pytest finds tests by name:** file `test_*.py`, functions `test_*`. Wrong name = silently skipped.
+
+## Contrast pairs
+- **`assert` in a file vs pytest:** assert stops at the **first** failure; pytest runs **every** test and lists **all** failures.
+- **Code wrong vs test wrong:** a failing test means the code *or* your expected answer is wrong. Check which before "fixing" code.
+- **"Is the list OK?" vs "does it have a duplicate?":** `has_duplicate([1, 2, 3])` answers the second question → `False`.
+
+## Traceback, bottom-up
+```
+Traceback (most recent call last):        ← most recent call LAST → read from the bottom
+  File "...", line 13, in <module>        ← 3. where it started
+  File "...", line 6, in has_duplicate    ← 1. WHERE it broke
+    if nums[i] == nums[j]:
+IndexError: list index out of range       ← 0. WHAT broke
+```
+
+## 🧊 In CalibCache
+- Every brick is tested with pytest against an **oracle** (a trusted reference): your LRU vs `OrderedDict`, your LSH vs NumPy brute force. Same idea as today: expected vs actual.
+- Real life: every company runs the full test suite automatically on each code change (CI) and blocks the change if a test fails.
+
+## 🏭 Industry practice
+- Tests live in separate `test_*.py` files; CI (e.g. GitHub Actions) runs `pytest` on every push.
+- One test per behaviour, named after the behaviour (`test_empty_list`), so a failure explains itself.
+
+## ⚠️ Mistakes I made
+- Predicted only "all pass" without the reason (fine). Reasoning for assert mixed "the list has no duplicates" with "the answer is True" → fixed with the contrast pair above.
+- Left the break in the file (`len(nums) + 1`) until reminded → always undo a break and rerun.
+- Style: 1 blank line between functions (PEP 8 wants 2).
+
+## 🧪 What the real runs taught
+- `[1, 2, 3, 1]` did NOT crash with the off-by-one bug: `return True` exited before `j` hit the bad index. **A test can pass by luck** → always include a case where the loop runs to the end (no duplicates).
+
+## 📚 Resources
+- [pytest: get started](https://docs.pytest.org/) · [uv docs](https://docs.astral.sh/uv/) · [Python Tutor](https://pythontutor.com/) (watch `i` and `j` move step by step)
+
+## 🎤 Interview Q&A
+- **Why automated tests instead of prints?** Prints need a person to read and remember the right answer; tests check themselves, run with one command after every change, and report every failure. *Trade-off:* a print is quicker for exploring; tests cost time and are only as good as their expected answers.
+- **How do you read a traceback?** Bottom-up: the last line is the error type and message, the line above is where it happened, the lines above that show the chain of calls.
+
+## 🃏 Flashcards
+- **Why use `uv run` instead of plain `python`?** → It always uses this project's own Python and packages, so you don't get "module not found" from running the wrong Python.
+- **What does `range(1, 3)` give?** → The numbers 1 and 2; the stop number is never included.
+- **What does `if __name__ == "__main__":` do?** → It runs the code under it only when you run that file directly, not when another file imports it.
+- **What does `assert` do when the condition is false?** → It stops the program with an AssertionError and shows your message, if you wrote one.
+- **How does pytest know which functions are tests?** → It runs files whose names start with `test_` and functions inside them that start with `test_`.
+- **Why is pytest better than many asserts in one file?** → It runs every test even after one fails, and shows you all the failures at once.
+- **Where do you start reading an error traceback?** → At the bottom: the last line says what went wrong, and the line just above says where.
+- **A test fails. Is the code wrong?** → Not always; your expected answer in the test could be wrong, so check both.
+- **How can a buggy function still pass a test?** → It can return early before reaching the bug, so you need tests that make the code run all the way through.
+
+## ❓ Questions I missed
+- *Why `== False` for `[1, 2, 3]`?* → The function answers "is there a duplicate?"; for `[1, 2, 3]` the right answer is no → `False`. Expected answers come from you, by hand.
+
+## Weak spots
+- 🟡 The sharp **why** for tests: prints need a human to read and remember the right answer.

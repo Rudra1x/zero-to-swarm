@@ -345,7 +345,7 @@ Practice code lives in [`practice/module-XX/`](practice/), typed by the learner.
 
 | # | Module | Status | Rating | Notes |
 |---|---|---|---|---|
-| 0 | Orientation, setup & Big-O | 🟢 in progress (0.1 done) | 🟡 | [notes](notes/module-00-setup-big-o.md) |
+| 0 | Orientation, setup & Big-O | 🟢 in progress (0.1, 0.2 done) | 🟡 | [notes](notes/module-00-setup-big-o.md) |
 | 1 | Modular Python I | ⬜ | – | – |
 | 2 | Modular Python II | ⬜ | – | – |
 | 3 | Arrays, strings, hashing | ⬜ | – | – |
@@ -366,3 +366,4 @@ Practice code lives in [`practice/module-XX/`](practice/), typed by the learner.
 ### Log
 - **2026-12-29:** course designed; capstone CalibCache chosen by a sandboxed 9-agent research + debate panel (3/3 votes); files created.
 - **2026-12-30:** Module 0 started; Phase 0.1 done (🟡, drill 4.5/10).
+- **2026-12-30:** Phase 0.2 done (✅, drill 7.5/10).
