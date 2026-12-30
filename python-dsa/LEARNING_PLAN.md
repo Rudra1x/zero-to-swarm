@@ -13,7 +13,7 @@ Pass big-tech coding rounds (LeetCode medium/hard level) and ML-coding rounds, a
 **Already known (prerequisites ✅):** Python basics (lists, dicts, loops, functions) · data science work (pandas/NumPy level) · LLM / prompt basics.
 **Gap:** writing modular code alone · data structures & algorithms · interview problem solving under time.
 
-**Schedule:** 6 days/week · 1 topic per day if it's medium/long, 2 if short · target **~17 weeks (3–4 months)** · runs in parallel with *Zero to Swarm*.
+**Schedule:** 6 days/week · 1 topic per day if it's medium/long, 2 if short · target **~18.5 weeks: course content done by 30 Apr 2027, mock interviews 1–7 May 2027** (see 📅 Schedule) · runs in parallel with *Zero to Swarm*.
 
 ---
 
@@ -75,6 +75,34 @@ Pass big-tech coding rounds (LeetCode medium/hard level) and ML-coding rounds, a
 
 ### War-game rubric (/10 per problem, how real interviewers score)
 Understanding & questions 2 · Approach + trade-offs (brute → better) 2 · Correct, clean code 3 · Testing & edge cases 1.5 · Big-O + communication 1.5
+
+---
+
+## 📅 Schedule (6 days/week, Sunday off, ~1.5–2 h/day; shift dates if a day is missed)
+
+**Daily routine:** 10 min recall warm-up → 60–80 min lesson (ideas + gates) → 15–20 min problems / drill → notes + push (tutor).
+**Stop rule:** a phase done = stop for the day (or do due re-solves). Past 2 h mid-phase = stop, continue tomorrow.
+**Day budget:** 1 phase/day if medium/long, 2 if short. Each module ends with a **test day** (interview + timed round + brick).
+
+| # | Module | Days | Dates |
+|---|---|---|---|
+| 0 | Orientation, setup & Big-O | 3 | Wed 30 Dec 2026 → Fri 1 Jan 2027 |
+| 1 | Modular Python I | 6 | Sat 2 Jan → Fri 8 Jan |
+| 2 | Modular Python II | 6 | Sat 9 Jan → Fri 15 Jan |
+| 3 | Arrays, strings, hashing | 9 | Sat 16 Jan → Tue 26 Jan |
+| 4 | Linked lists, stacks, queues | 6 | Wed 27 Jan → Tue 2 Feb |
+| 5 | Recursion, sorting, binary search | 9 | Wed 3 Feb → Fri 12 Feb |
+| 6 | Trees, BSTs, tries | 9 | Sat 13 Feb → Tue 23 Feb |
+| 7 | Heaps | 6 | Wed 24 Feb → Tue 2 Mar |
+| 8 | Graphs | 12 | Wed 3 Mar → Tue 16 Mar |
+| 9 | Backtracking & greedy | 6 | Wed 17 Mar → Tue 23 Mar |
+| 10 | Dynamic programming | 12 | Wed 24 Mar → Tue 6 Apr |
+| 11 | Randomized & probabilistic | 6 | Wed 7 Apr → Tue 13 Apr |
+| 12 | ML coding round | 6 | Wed 14 Apr → Tue 20 Apr |
+| 13 | 🏆 Capstone: CalibCache | 9 | Wed 21 Apr → Fri 30 Apr |
+| 14 | 🎤 Mock interviews | 6 | Sat 1 May → Fri 7 May |
+
+A day-by-day plan for each module is given when the module starts.
 
 ---
 
